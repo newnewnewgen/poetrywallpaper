@@ -61,6 +61,13 @@ One macro, two triggers, two actions.
    - Choose **Storage Access Framework** as the way to save it.
    - Pick a folder and name the file `poem.png`.
 
+   Then turn on **Block next action until complete**. This one matters:
+   without it MacroDroid starts the download and moves straight on to Set
+   Wallpaper, which then uses yesterday's file. By hand it works, because
+   the download is quick; at the scheduled time, with the phone waking up
+   and the server idle, it can take a few seconds, and the lock screen
+   stays on the old poem.
+
    Nothing else in this action needs changing. No headers, no body, and
    no saving to a variable.
 5. Run the HTTP Request action once on its own (long press it, Test
@@ -70,6 +77,9 @@ One macro, two triggers, two actions.
    request overwrites that same file every run, so a fixed name is all
    you need.
 7. Save the macro and run it once by hand to check the lock screen changes.
+
+If you also run a macro for the home screen at the same time, give it a
+different minute, so the two Set Wallpaper steps do not land together.
 
 Time zones are IANA names such as `America/Toronto`, `America/Vancouver`,
 `Europe/London`, `Asia/Tokyo`.
@@ -114,6 +124,7 @@ Add these to the URL after `?tz=...` with `&`.
 | `w`, `h` | image size in pixels | `1080`, `2340` |
 | `top` | pixels kept clear at the top for the clock | 22% of height |
 | `bottom` | pixels kept clear at the bottom for the shortcuts | 16% of height |
+| `side`   | pixels kept clear at each side                     | 12% of width  |
 
 Examples:
 
@@ -121,6 +132,11 @@ Examples:
 - A phone with a 1440 by 3120 screen: `/wallpaper?tz=America/Toronto&w=1440&h=3120`
 - More room for notifications: `/wallpaper?tz=America/Toronto&top=650`
 - See what March 4th will be: `/wallpaper?d=2026-03-04`
+- Lines clipped at the edge of the lock screen: `/wallpaper?tz=America/Toronto&side=160`
+
+Phones zoom the lock-screen wallpaper slightly for the motion effect, so
+the poem keeps a wide margin on each side. If your phone still clips it,
+raise `side`; if you have room to spare, lower it.
 
 The web page takes `?d=` and `?theme=` the same way.
 

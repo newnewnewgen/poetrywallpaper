@@ -155,7 +155,8 @@ export type Layout = {
  * Fit a poem into a box.
  *
  * Whole, in one column, at the largest size between `max` and `min` that
- * fits. Failing that, whole in two or three columns, down to `colMin`, which
+ * fits; every line whole down to `nowrapMin` first, then with turned lines.
+ * Failing that, whole in two or three columns, down to `colMin`, which
  * is smaller than `min` because columns are how a long poem gets on one
  * screen at all. Failing that, one column at `min`, cut to whole stanzas,
  * with a lone ellipsis after so the cut is visible rather than silent.
@@ -167,6 +168,8 @@ export function fitPoem(
   {
     max = 40,
     min = 26,
+    /** Smaller than `min`: a whole line at this size beats a turned line at `min`. */
+    nowrapMin = 22,
     colMin = 20,
     maxColumns = 3,
     gutter = 4,
@@ -197,7 +200,7 @@ export function fitPoem(
   // Smaller type with every line whole beats larger type with every other
   // line turned, so each stage is tried without wrapping before with it.
   for (const allowWrap of [false, true]) {
-    for (let size = max; size >= min; size--) {
+    for (let size = max; size >= (allowWrap ? min : nowrapMin); size--) {
       const got = attempt(size, 1, allowWrap);
       if (got) return got;
     }

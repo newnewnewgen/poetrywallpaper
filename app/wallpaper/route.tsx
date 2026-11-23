@@ -23,6 +23,8 @@ import { CHAR_WIDTH, fitPoem, LINE_HEIGHT } from "@/lib/typeset";
  *   top     pixels left clear at the top for the clock and notifications.
  *           Default 22% of h.
  *   bottom  pixels left clear at the bottom for the shortcuts. Default 16% of h.
+ *   side    pixels left clear at each side. Default 12% of w, because lock
+ *           screens zoom the wallpaper a little and clip the edges.
  *
  * The poem sits in the band between those margins, at the largest size at
  * which it fits whole in one column; a long poem goes into two or three
@@ -96,7 +98,10 @@ export function GET(req: Request) {
   const h = num(q.get("h"), 2340, 480, 4320);
   const top = num(q.get("top"), Math.round(h * 0.22), 0, h);
   const bottom = num(q.get("bottom"), Math.round(h * 0.16), 0, h - top);
-  const side = Math.round(w * 0.075);
+  // Phones zoom the lock-screen wallpaper a little (the motion effect on
+  // Samsung, for one), so anything near the edge is clipped. Keep the poem
+  // well inside: 12% a side by default, tunable.
+  const side = num(q.get("side"), Math.round(w * 0.12), 0, Math.floor(w / 3));
 
   const poem = poemFor(year, n);
   const date = new Date(year, 0, n);
@@ -108,7 +113,8 @@ export function GET(req: Request) {
   const layout = fitPoem(poem, w - side * 2, h - top - bottom, {
     max: Math.round(40 * s),
     min: Math.round(26 * s),
-    colMin: Math.round(20 * s),
+    nowrapMin: Math.round(22 * s),
+    colMin: Math.round(18 * s),
     extra: [dateLine],
   });
   const lh = layout.fontSize * LINE_HEIGHT;
