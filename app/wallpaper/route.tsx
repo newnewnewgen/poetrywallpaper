@@ -38,6 +38,11 @@ export const dynamic = "force-dynamic";
 const font = readFileSync(
   join(process.cwd(), "node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff")
 );
+// The poem itself is set bold: a typewriter face's thin strokes fade at the
+// sizes a long poem needs, and the lock screen is read at arm's length.
+const fontBold = readFileSync(
+  join(process.cwd(), "node_modules/@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff")
+);
 
 type Parts = { year: number; month: number; day: number; hour: number };
 
@@ -63,9 +68,11 @@ function nowIn(tz: string): Parts {
   return { year: p.year, month: p.month, day: p.day, hour: p.hour % 24 };
 }
 
+// Near-black on near-white and the reverse: the page is read at a glance,
+// often in sunlight or in the dark, so the contrast is high on purpose.
 const PALETTE = {
-  light: { paper: "#f4f1ea", ink: "#2b2a27", dim: "rgba(43,42,39,0.55)" },
-  dark: { paper: "#111111", ink: "#d9d5cc", dim: "rgba(217,213,204,0.5)" },
+  light: { paper: "#faf8f2", ink: "#121110", dim: "#4a4845" },
+  dark: { paper: "#0b0b0b", ink: "#f4f1ea", dim: "#b3afa6" },
 };
 
 const num = (v: string | null, d: number, lo: number, hi: number) => {
@@ -120,8 +127,11 @@ export function GET(req: Request) {
   const lh = layout.fontSize * LINE_HEIGHT;
   const ch = layout.fontSize * CHAR_WIDTH;
 
-  const line = (text: string, i: number, dim = false) => (
-    <div key={i} style={{ display: "flex", height: lh, whiteSpace: "pre", color: dim ? c.dim : c.ink }}>
+  const line = (text: string, i: number, dim = false, bold = false) => (
+    <div
+      key={i}
+      style={{ display: "flex", height: lh, whiteSpace: "pre", color: dim ? c.dim : c.ink, fontWeight: bold ? 700 : 400 }}
+    >
       {text || " "}
     </div>
   );
@@ -145,7 +155,7 @@ export function GET(req: Request) {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
-          {layout.head.map((t, i) => line(t, i, i === 1))}
+          {layout.head.map((t, i) => line(t, i, i === 1, i === 0))}
           <div style={{ display: "flex", flexDirection: "row" }}>
             {layout.columns.map((col, ci) => (
               <div
@@ -157,7 +167,7 @@ export function GET(req: Request) {
                   marginLeft: ci ? layout.gutter * ch : 0,
                 }}
               >
-                {col.map((t, i) => line(t, i))}
+                {col.map((t, i) => line(t, i, false, true))}
               </div>
             ))}
           </div>
@@ -168,7 +178,10 @@ export function GET(req: Request) {
     {
       width: w,
       height: h,
-      fonts: [{ name: "Courier Prime", data: font, style: "normal", weight: 400 }],
+      fonts: [
+        { name: "Courier Prime", data: font, style: "normal", weight: 400 },
+        { name: "Courier Prime", data: fontBold, style: "normal", weight: 700 },
+      ],
       headers: {
         "Cache-Control": "no-store",
         "X-Poem": encodeURIComponent(

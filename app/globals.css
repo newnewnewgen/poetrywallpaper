@@ -8,9 +8,9 @@ body { -webkit-font-smoothing: antialiased; }
 /* Paper by day, ink by night. The theme is an attribute set by the clock, not
    by the system preference: the point is the hour where the reader is. */
 .poem-page {
-  --paper: #f4f1ea;
-  --ink: #2b2a27;
-  --ink-dim: rgba(43, 42, 39, 0.55);
+  --paper: #faf8f2;
+  --ink: #121110;
+  --ink-dim: #4a4845;
   --rule: rgba(43, 42, 39, 0.12);
   min-height: 100svh;
   display: flex;
@@ -21,9 +21,9 @@ body { -webkit-font-smoothing: antialiased; }
   transition: background-color 0.6s ease, color 0.6s ease;
 }
 .poem-page[data-theme="dark"] {
-  --paper: #111111;
-  --ink: #d9d5cc;
-  --ink-dim: rgba(217, 213, 204, 0.5);
+  --paper: #0b0b0b;
+  --ink: #f4f1ea;
+  --ink-dim: #b3afa6;
   --rule: rgba(217, 213, 204, 0.12);
   color-scheme: dark;
 }
@@ -52,7 +52,7 @@ body { -webkit-font-smoothing: antialiased; }
 .poem-title {
   font-size: clamp(17px, 1rem + 0.35vw, 21px);
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: 700;
   margin: 0 0 0.35em;
 }
 .poem-byline {
@@ -63,6 +63,8 @@ body { -webkit-font-smoothing: antialiased; }
 .poem-body {
   font-size: clamp(15px, 0.9rem + 0.25vw, 18px);
   line-height: 1.6;
+  /* Bold: a typewriter face's thin strokes fade at reading sizes on a phone. */
+  font-weight: 700;
 }
 /* Indentation inside the line is the poem's own and is kept (pre-wrap). A
    line too long for the measure turns with a hanging indent four columns

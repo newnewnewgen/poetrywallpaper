@@ -14,8 +14,8 @@ import { deflateSync } from "zlib";
 
 export const dynamic = "force-dynamic";
 
-const PAPER: [number, number, number] = [0xf4, 0xf1, 0xea];
-const INK: [number, number, number] = [0x11, 0x11, 0x11];
+const PAPER: [number, number, number] = [0xfa, 0xf8, 0xf2];
+const INK: [number, number, number] = [0x0b, 0x0b, 0x0b];
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
