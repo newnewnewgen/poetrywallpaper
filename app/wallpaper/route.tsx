@@ -28,13 +28,14 @@ import { loadBackground, type Background } from "@/lib/background";
  *           screens zoom the wallpaper a little and clip the edges.
  *   bg      a background of your own: the name of a file in
  *           public/backgrounds (bg=mine for mine.jpg or mine.png), or a
- *           whole https address of a JPEG or PNG. The poem sits on a soft
- *           panel over it, in whichever ink reads against that part of the
- *           picture. If the image cannot be read, plain paper is used and
- *           the X-Background header says why.
+ *           whole https address of a JPEG or PNG. The poem is set straight
+ *           on the picture, in whichever ink reads against the part of it
+ *           under the poem, with a shadow behind each letter. If the image
+ *           cannot be read, plain paper is used and the X-Background header
+ *           says why.
  *   ink     light | dark, to choose the ink over a background yourself.
- *   scrim   0 to 1, how solid the panel behind the poem is. Default 0.72,
- *           or 0.9 where the picture under the poem is part light and part
+ *   shadow  0 to 2, how heavy the shadow behind the letters is. Default 1,
+ *           or 1.5 where the picture under the poem is part light and part
  *           dark.
  *   veil    0 to 1, how much the picture is darkened. Default 0.5 at night,
  *           0 by day.
@@ -142,10 +143,7 @@ export async function GET(req: Request) {
   // Sizes scale with the width, so a narrower phone gets the same number of
   // columns at the same apparent size.
   const s = w / 1080;
-  // Over a picture the poem sits on a panel, and the panel's padding comes
-  // out of the measure.
-  const pad = bg ? Math.round(36 * s) : 0;
-  const layout = fitPoem(poem, w - side * 2 - pad * 2, h - top - bottom - pad * 2, {
+  const layout = fitPoem(poem, w - side * 2, h - top - bottom, {
     max: Math.round(40 * s),
     min: Math.round(26 * s),
     nowrapMin: Math.round(22 * s),
@@ -159,13 +157,13 @@ export async function GET(req: Request) {
   // picture under it rather than the picture as a whole.
   const longest = (ls: string[]) => Math.max(0, ...ls.map((l) => l.length));
   const colsW = layout.columns.reduce((acc, col, i) => acc + longest(col) * ch + (i ? layout.gutter * ch : 0), 0);
-  const blockW = Math.max(longest(layout.head) * ch, longest(layout.tail) * ch, colsW) + pad * 2;
-  const blockH = (layout.head.length + layout.rows + layout.tail.length) * lh + pad * 2;
+  const blockW = Math.max(longest(layout.head) * ch, longest(layout.tail) * ch, colsW);
+  const blockH = (layout.head.length + layout.rows + layout.tail.length) * lh;
   const blockX = side;
   const blockY = top + (h - top - bottom - blockH) / 2;
 
   const veil = bg ? num(q.get("veil"), theme === "dark" ? 50 : 0, 0, 100) / 100 : 0;
-  let scrim = 0;
+  let shadow = 0;
   let inkChoice: "light" | "dark" = c === PALETTE.light ? "dark" : "light";
   if (bg) {
     const under = bg.brightnessUnder({ w, h }, { x: blockX, y: blockY, w: blockW, h: blockH });
@@ -173,16 +171,29 @@ export async function GET(req: Request) {
     if (inkQ === "light" || inkQ === "dark") inkChoice = inkQ;
     else inkChoice = under.mean * (1 - veil) > 0.5 ? "dark" : "light";
     c = inkChoice === "dark" ? PALETTE.light : PALETTE.dark;
-    // A panel over a patchy picture (sky and hill, say) needs to be nearly
-    // solid, or the light part shows through and greys the ink.
-    scrim = num(q.get("scrim"), under.spread > 0.35 ? 90 : 72, 0, 100) / 100;
+    // Over a patchy picture (sky and hill, say) the shadow is heavier, so
+    // the letters hold their edge on both parts.
+    shadow = num(q.get("shadow"), under.spread > 0.35 ? 150 : 100, 0, 200) / 100;
   }
-  const panel = inkChoice === "dark" ? `rgba(250,248,242,${scrim})` : `rgba(11,11,11,${scrim})`;
+  // A tight halo in the opposite tone gives every letter an edge, and a
+  // soft drop shadow lifts the block off the picture.
+  const halo = inkChoice === "dark" ? "250,248,242" : "11,11,11";
+  const textShadow =
+    bg && shadow > 0
+      ? `0 0 ${Math.round(2 * s * shadow)}px rgba(${halo},${Math.min(1, 0.9 * shadow)}), 0 0 ${Math.round(6 * s * shadow)}px rgba(${halo},${Math.min(1, 0.8 * shadow)}), 0 ${Math.round(3 * s)}px ${Math.round(12 * s * shadow)}px rgba(${halo},${Math.min(1, 0.7 * shadow)})`
+      : undefined;
 
   const line = (text: string, i: number, dim = false, bold = false) => (
     <div
       key={i}
-      style={{ display: "flex", height: lh, whiteSpace: "pre", color: dim ? c.dim : c.ink, fontWeight: bold ? 700 : 400 }}
+      style={{
+        display: "flex",
+        height: lh,
+        whiteSpace: "pre",
+        color: dim ? c.dim : c.ink,
+        fontWeight: bold ? 700 : 400,
+        textShadow,
+      }}
     >
       {text || " "}
     </div>
@@ -220,24 +231,7 @@ export async function GET(req: Request) {
         {bg && veil > 0 && (
           <div style={{ position: "absolute", top: 0, left: 0, width: w, height: h, backgroundColor: `rgba(0,0,0,${veil})` }} />
         )}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "flex-start",
-            flexGrow: 1,
-          }}
-        >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            padding: pad,
-            borderRadius: bg ? Math.round(20 * s) : 0,
-            backgroundColor: bg ? panel : "transparent",
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
           {layout.head.map((t, i) => line(t, i, i === 1, i === 0))}
           <div style={{ display: "flex", flexDirection: "row" }}>
             {layout.columns.map((col, ci) => (
@@ -256,7 +250,6 @@ export async function GET(req: Request) {
           </div>
           {layout.tail.map((t, i) => line(t, i, i === layout.tail.length - 1))}
         </div>
-        </div>
       </div>
     ),
     {
@@ -268,7 +261,7 @@ export async function GET(req: Request) {
       ],
       headers: {
         "Cache-Control": "no-store",
-        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | scrim ${scrim} | veil ${veil}` : bgNote) : "none",
+        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | shadow ${shadow} | veil ${veil}` : bgNote) : "none",
         "X-Poem": encodeURIComponent(
           `${poem.title} | ${theme} | ${layout.columns.length} col | ${layout.fontSize}px${layout.cut ? " | cut" : ""}`
         ),

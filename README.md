@@ -128,7 +128,7 @@ Add these to the URL after `?tz=...` with `&`.
 | `side`   | pixels kept clear at each side                     | 12% of width  |
 | `bg` | a background of your own: a file name from `public/backgrounds` (`bg=mine` for `mine.jpg` or `mine.png`) or a whole `https://` address of a JPEG or PNG. If it cannot be read you get plain paper, and the `X-Background` response header says why | none |
 | `ink` | `light` or `dark`, the ink over a background | by the brightness of the picture under the poem |
-| `scrim` | how solid the panel behind the poem is, 0 to 1 | 0.72, or 0.9 where the picture under the poem is part light and part dark |
+| `shadow` | how heavy the shadow behind the letters is, 0 to 2 | 1, or 1.5 where the picture under the poem is part light and part dark |
 | `veil` | how much the picture is darkened, 0 to 1 | 0.5 at night, 0 by day |
 
 Examples:
@@ -155,7 +155,7 @@ The web page takes `?d=` and `?theme=` the same way.
    ```
 
    A picture already on the web works without step 1: `&bg=https://example.com/photo.jpg`.
-3. The poem goes on a rounded panel over the picture. The ink is dark on a light picture and light on a dark one, judged from the part under the poem; at night the picture is dimmed by half. Tune it with `ink`, `scrim` and `veil` from the table above, for example `&bg=mine&scrim=0.9` for a busier photo.
+3. The poem is set straight on the picture with a shadow behind each letter. The ink is dark on a light picture and light on a dark one, judged from the part under the poem; at night the picture is dimmed by half. Tune it with `ink`, `shadow` and `veil` from the table above, for example `&bg=mine&shadow=1.5` for a busier photo.
 
 ## Adding or changing poems
 
