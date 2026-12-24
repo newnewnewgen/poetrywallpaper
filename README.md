@@ -147,7 +147,7 @@ The web page takes `?d=` and `?theme=` the same way.
 
 ## Your own background
 
-1. Put a JPEG or PNG in `public/backgrounds/`, say `mine.jpg`, and push. Use a picture at least as large as your screen (1080 by 2340 on most phones); it is scaled to cover the screen and centred.
+1. Put a JPEG or PNG in `public/backgrounds/`, say `mine.jpg`, and push. Use a picture at least as large as your screen (1080 by 2340 on most phones); it is scaled to cover the screen and centred. One comes built in: `dusk`, a blue evening over water and mountains, so `&bg=dusk` works with no upload.
 2. Add `&bg=mine` to the wallpaper URL in your macro:
 
    ```
