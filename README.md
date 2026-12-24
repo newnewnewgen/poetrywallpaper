@@ -1,7 +1,7 @@
 # Poetry wallpaper
 
 A poem a day on your phone's lock screen. One carpe diem poem for each day
-of the year, set in a typewriter face. Light during the day, dark at night.
+of the year, set in a clean monospace face. Light during the day, dark at night.
 
 Live at https://poetrywallpaper.vercel.app
 
@@ -182,6 +182,6 @@ http://localhost:3000/wallpaper?theme=light for the image.
 
 ## Credits
 
-Font: Courier Prime, SIL Open Font License, from the
-`@fontsource/courier-prime` package. Poems: public domain, see the year on
+Font: Roboto Mono, SIL Open Font License, from the
+`@fontsource/roboto-mono` package. Poems: public domain, see the year on
 each entry.

@@ -1,5 +1,5 @@
-/* The typewriter face, Courier Prime, comes from the @fontsource package the
-   layout imports, the same files the wallpaper is rendered with. */
+/* The face, Roboto Mono, comes from the @fontsource package the layout
+   imports, the same files the wallpaper is rendered with. */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -17,7 +17,7 @@ body { -webkit-font-smoothing: antialiased; }
   flex-direction: column;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  font-family: "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
   transition: background-color 0.6s ease, color 0.6s ease;
 }
 .poem-page[data-theme="dark"] {
@@ -29,7 +29,7 @@ body { -webkit-font-smoothing: antialiased; }
 }
 
 /* The sheet: one measure, left-aligned, centred on the page. The measure is
-   set in ch so it is the same number of typewriter columns at every size. */
+   set in ch so it is the same number of character columns at every size. */
 .poem-sheet {
   flex: 1;
   width: 100%;
@@ -63,7 +63,7 @@ body { -webkit-font-smoothing: antialiased; }
 .poem-body {
   font-size: clamp(15px, 0.9rem + 0.25vw, 18px);
   line-height: 1.6;
-  /* Bold: a typewriter face's thin strokes fade at reading sizes on a phone. */
+  /* Bold: thin strokes fade at reading sizes on a phone. */
   font-weight: 700;
 }
 /* Indentation inside the line is the poem's own and is kept (pre-wrap). A

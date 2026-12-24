@@ -54,12 +54,12 @@ export const dynamic = "force-dynamic";
 
 // The literal path is what lets the build trace the file into the function.
 const font = readFileSync(
-  join(process.cwd(), "node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff")
+  join(process.cwd(), "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-400-normal.woff")
 );
-// The poem itself is set bold: a typewriter face's thin strokes fade at the
+// The poem itself is set bold: thin strokes fade at the
 // sizes a long poem needs, and the lock screen is read at arm's length.
 const fontBold = readFileSync(
-  join(process.cwd(), "node_modules/@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff")
+  join(process.cwd(), "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-700-normal.woff")
 );
 
 type Parts = { year: number; month: number; day: number; hour: number };
@@ -148,10 +148,10 @@ export async function GET(req: Request) {
   // columns at the same apparent size.
   const s = w / 1080;
   const layout = fitPoem(poem, w - side * 2, h - top - bottom, {
-    max: Math.round(40 * s),
-    min: Math.round(26 * s),
-    nowrapMin: Math.round(22 * s),
-    colMin: Math.round(18 * s),
+    max: Math.round(48 * s),
+    min: Math.round(30 * s),
+    nowrapMin: Math.round(25 * s),
+    colMin: Math.round(20 * s),
     extra: [dateLine],
   });
   const lh = layout.fontSize * LINE_HEIGHT;
@@ -180,16 +180,17 @@ export async function GET(req: Request) {
     shadow = num(q.get("shadow"), under.spread > 0.35 ? 150 : 100, 0, 200) / 100;
 
     // Ink tinted toward the picture: near-white warmed or cooled by the
-    // scene's own colour, or near-black with a hint of it, so the words
-    // look lit by the picture rather than pasted on.
+    // scene's own colour, or near-black with a hint of it, and a touch
+    // translucent, so the words look lit by the picture rather than pasted
+    // on.
     const [r, g, b] = under.rgb;
     const mix = (a: number, bb: number, t: number) => Math.round(a + (bb - a) * t);
-    const tint = (base: [number, number, number], t: number) =>
-      `rgb(${mix(base[0], r, t)},${mix(base[1], g, t)},${mix(base[2], b, t)})`;
+    const tint = (base: [number, number, number], t: number, alpha: number) =>
+      `rgba(${mix(base[0], r, t)},${mix(base[1], g, t)},${mix(base[2], b, t)},${alpha})`;
     c =
       inkChoice === "light"
-        ? { paper: PALETTE.dark.paper, ink: tint([250, 248, 242], 0.14), dim: tint([200, 197, 190], 0.3) }
-        : { paper: PALETTE.light.paper, ink: tint([18, 17, 16], 0.25), dim: tint([74, 72, 69], 0.3) };
+        ? { paper: PALETTE.dark.paper, ink: tint([250, 248, 242], 0.3, 0.92), dim: tint([200, 197, 190], 0.45, 0.85) }
+        : { paper: PALETTE.light.paper, ink: tint([18, 17, 16], 0.35, 0.92), dim: tint([74, 72, 69], 0.45, 0.85) };
 
     // A feathered band across the picture where the poem sits: darker for
     // light ink, lighter for dark ink, fading to nothing well above and
@@ -208,13 +209,22 @@ export async function GET(req: Request) {
       };
     }
   }
-  // A wide, soft glow in the opposite tone: no outline, just a little more
-  // separation where a bright or dark patch of the picture meets a letter.
+  // A hair of bevel (a light edge above, a dark edge below, one pixel
+  // each) gives the letters a little relief, and a wide soft glow in the
+  // opposite tone adds separation where a bright or dark patch of the
+  // picture meets a letter. No outline.
   const glow = inkChoice === "dark" ? "255,255,255" : "0,0,0";
+  const px1 = Math.max(1, Math.round(s));
+  const bevel =
+    inkChoice === "light"
+      ? `0 -${px1}px 0 rgba(255,255,255,0.22), 0 ${px1}px ${px1}px rgba(0,0,0,0.55)`
+      : `0 ${px1}px 0 rgba(255,255,255,0.45), 0 -${px1}px ${px1}px rgba(0,0,0,0.22)`;
   const textShadow =
     bg && shadow > 0
-      ? `0 0 ${Math.round(14 * s * shadow)}px rgba(${glow},${Math.min(0.9, 0.45 * shadow)}), 0 ${Math.round(2 * s)}px ${Math.round(28 * s * shadow)}px rgba(${glow},${Math.min(0.8, 0.35 * shadow)})`
-      : undefined;
+      ? `${bevel}, 0 0 ${Math.round(14 * s * shadow)}px rgba(${glow},${Math.min(0.9, 0.45 * shadow)}), 0 ${Math.round(2 * s)}px ${Math.round(28 * s * shadow)}px rgba(${glow},${Math.min(0.8, 0.35 * shadow)})`
+      : bg
+        ? bevel
+        : undefined;
 
   const line = (text: string, i: number, dim = false, bold = false) => (
     <div
@@ -225,7 +235,9 @@ export async function GET(req: Request) {
         whiteSpace: "pre",
         color: dim ? c.dim : c.ink,
         fontWeight: bold ? 700 : 400,
-        textShadow,
+        // Satori trips on a style key set to undefined, so only add it
+        // when there is a shadow.
+        ...(textShadow ? { textShadow } : {}),
       }}
     >
       {text || " "}
@@ -243,7 +255,7 @@ export async function GET(req: Request) {
           position: "relative",
           backgroundColor: c.paper,
           color: c.ink,
-          fontFamily: "Courier Prime",
+          fontFamily: "Roboto Mono",
           fontSize: layout.fontSize,
           paddingTop: top,
           paddingBottom: bottom,
@@ -290,8 +302,8 @@ export async function GET(req: Request) {
       width: w,
       height: h,
       fonts: [
-        { name: "Courier Prime", data: font, style: "normal", weight: 400 },
-        { name: "Courier Prime", data: fontBold, style: "normal", weight: 700 },
+        { name: "Roboto Mono", data: font, style: "normal", weight: 400 },
+        { name: "Roboto Mono", data: fontBold, style: "normal", weight: 700 },
       ],
       headers: {
         "Cache-Control": "no-store",
