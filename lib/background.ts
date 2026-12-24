@@ -26,7 +26,10 @@ export type Background = {
    * darkest, so a band that straddles a bright sky and a dark hill can get
    * a more solid panel.
    */
-  brightnessUnder: (screen: { w: number; h: number }, band: { x: number; y: number; w: number; h: number }) => { mean: number; spread: number };
+  brightnessUnder: (
+    screen: { w: number; h: number },
+    band: { x: number; y: number; w: number; h: number },
+  ) => { mean: number; spread: number; rgb: [number, number, number] };
 };
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -84,7 +87,7 @@ export async function loadBackground(bg: string): Promise<Background> {
     const y0 = Math.max(0, Math.floor((band.y + offY) / scale));
     const x1 = Math.min(px.width, Math.ceil((band.x + band.w + offX) / scale));
     const y1 = Math.min(px.height, Math.ceil((band.y + band.h + offY) / scale));
-    if (x1 <= x0 || y1 <= y0) return { mean: 0.5, spread: 0 };
+    if (x1 <= x0 || y1 <= y0) return { mean: 0.5, spread: 0, rgb: [128, 128, 128] };
     // Sample a grid rather than every pixel: 64 by 64 is plenty for a mean,
     // and the band is also split into 8 by 8 patches for the spread.
     const stepX = Math.max(1, Math.floor((x1 - x0) / 64));
@@ -93,12 +96,18 @@ export async function loadBackground(bg: string): Promise<Background> {
     const count = new Uint32Array(64);
     let sum = 0;
     let n = 0;
+    let sr = 0;
+    let sg = 0;
+    let sb = 0;
     for (let y = y0; y < y1; y += stepY) {
       for (let x = x0; x < x1; x += stepX) {
         const i = (y * px.width + x) * 4;
         const r = px.data[i] / 255;
         const g = px.data[i + 1] / 255;
         const b = px.data[i + 2] / 255;
+        sr += r;
+        sg += g;
+        sb += b;
         // Relative luminance, in gamma space; close enough to rank light
         // against dark.
         const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -117,7 +126,12 @@ export async function loadBackground(bg: string): Promise<Background> {
       if (m < lo) lo = m;
       if (m > hi) hi = m;
     }
-    return n ? { mean: sum / n, spread: Math.max(0, hi - lo) } : { mean: 0.5, spread: 0 };
+    if (!n) return { mean: 0.5, spread: 0, rgb: [128, 128, 128] };
+    return {
+      mean: sum / n,
+      spread: Math.max(0, hi - lo),
+      rgb: [Math.round((sr / n) * 255), Math.round((sg / n) * 255), Math.round((sb / n) * 255)],
+    };
   };
 
   return { dataUri, width: px.width, height: px.height, brightnessUnder };

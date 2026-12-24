@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ImageResponse } from "next/og";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -29,14 +30,17 @@ import { loadBackground, type Background } from "@/lib/background";
  *   bg      a background of your own: the name of a file in
  *           public/backgrounds (bg=mine for mine.jpg or mine.png), or a
  *           whole https address of a JPEG or PNG. The poem is set straight
- *           on the picture, in whichever ink reads against the part of it
- *           under the poem, with a shadow behind each letter. If the image
- *           cannot be read, plain paper is used and the X-Background header
- *           says why.
+ *           on the picture in whichever ink reads against the part of it
+ *           under the poem, the ink tinted a little toward the picture's
+ *           own colour. The picture is softly dimmed (or lightened, for
+ *           dark ink) across the band the poem sits in, feathered so there
+ *           is no edge, and each letter has a wide soft glow rather than an
+ *           outline. If the image cannot be read, plain paper is used and
+ *           the X-Background header says why.
  *   ink     light | dark, to choose the ink over a background yourself.
- *   shadow  0 to 2, how heavy the shadow behind the letters is. Default 1,
- *           or 1.5 where the picture under the poem is part light and part
- *           dark.
+ *   shadow  0 to 2, how strong that dimming and glow are. Default 1, or
+ *           1.5 where the picture under the poem is part light and part
+ *           dark. 0 sets the words bare on the picture.
  *   veil    0 to 1, how much the picture is darkened. Default 0.5 at night,
  *           0 by day.
  *
@@ -165,22 +169,51 @@ export async function GET(req: Request) {
   const veil = bg ? num(q.get("veil"), theme === "dark" ? 50 : 0, 0, 100) / 100 : 0;
   let shadow = 0;
   let inkChoice: "light" | "dark" = c === PALETTE.light ? "dark" : "light";
+  let bandStyle: CSSProperties | null = null;
   if (bg) {
     const under = bg.brightnessUnder({ w, h }, { x: blockX, y: blockY, w: blockW, h: blockH });
     const inkQ = q.get("ink");
     if (inkQ === "light" || inkQ === "dark") inkChoice = inkQ;
     else inkChoice = under.mean * (1 - veil) > 0.5 ? "dark" : "light";
-    c = inkChoice === "dark" ? PALETTE.light : PALETTE.dark;
-    // Over a patchy picture (sky and hill, say) the shadow is heavier, so
-    // the letters hold their edge on both parts.
+    // Over a patchy picture (sky and hill, say) the treatment is stronger,
+    // so the letters hold on both parts.
     shadow = num(q.get("shadow"), under.spread > 0.35 ? 150 : 100, 0, 200) / 100;
+
+    // Ink tinted toward the picture: near-white warmed or cooled by the
+    // scene's own colour, or near-black with a hint of it, so the words
+    // look lit by the picture rather than pasted on.
+    const [r, g, b] = under.rgb;
+    const mix = (a: number, bb: number, t: number) => Math.round(a + (bb - a) * t);
+    const tint = (base: [number, number, number], t: number) =>
+      `rgb(${mix(base[0], r, t)},${mix(base[1], g, t)},${mix(base[2], b, t)})`;
+    c =
+      inkChoice === "light"
+        ? { paper: PALETTE.dark.paper, ink: tint([250, 248, 242], 0.14), dim: tint([200, 197, 190], 0.3) }
+        : { paper: PALETTE.light.paper, ink: tint([18, 17, 16], 0.25), dim: tint([74, 72, 69], 0.3) };
+
+    // A feathered band across the picture where the poem sits: darker for
+    // light ink, lighter for dark ink, fading to nothing well above and
+    // below so there is no edge to see.
+    if (shadow > 0) {
+      const tone = inkChoice === "light" ? "0,0,0" : "255,255,255";
+      const a = Math.min(0.75, 0.42 * shadow);
+      const feather = Math.round(blockH * 0.45 + 140 * s);
+      bandStyle = {
+        position: "absolute",
+        left: 0,
+        width: w,
+        top: Math.round(blockY - feather),
+        height: Math.round(blockH + feather * 2),
+        backgroundImage: `linear-gradient(to bottom, rgba(${tone},0) 0%, rgba(${tone},${a}) 32%, rgba(${tone},${a}) 68%, rgba(${tone},0) 100%)`,
+      };
+    }
   }
-  // A tight halo in the opposite tone gives every letter an edge, and a
-  // soft drop shadow lifts the block off the picture.
-  const halo = inkChoice === "dark" ? "250,248,242" : "11,11,11";
+  // A wide, soft glow in the opposite tone: no outline, just a little more
+  // separation where a bright or dark patch of the picture meets a letter.
+  const glow = inkChoice === "dark" ? "255,255,255" : "0,0,0";
   const textShadow =
     bg && shadow > 0
-      ? `0 0 ${Math.round(2 * s * shadow)}px rgba(${halo},${Math.min(1, 0.9 * shadow)}), 0 0 ${Math.round(6 * s * shadow)}px rgba(${halo},${Math.min(1, 0.8 * shadow)}), 0 ${Math.round(3 * s)}px ${Math.round(12 * s * shadow)}px rgba(${halo},${Math.min(1, 0.7 * shadow)})`
+      ? `0 0 ${Math.round(14 * s * shadow)}px rgba(${glow},${Math.min(0.9, 0.45 * shadow)}), 0 ${Math.round(2 * s)}px ${Math.round(28 * s * shadow)}px rgba(${glow},${Math.min(0.8, 0.35 * shadow)})`
       : undefined;
 
   const line = (text: string, i: number, dim = false, bold = false) => (
@@ -231,6 +264,7 @@ export async function GET(req: Request) {
         {bg && veil > 0 && (
           <div style={{ position: "absolute", top: 0, left: 0, width: w, height: h, backgroundColor: `rgba(0,0,0,${veil})` }} />
         )}
+        {bandStyle && <div style={bandStyle} />}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
           {layout.head.map((t, i) => line(t, i, i === 1, i === 0))}
           <div style={{ display: "flex", flexDirection: "row" }}>
