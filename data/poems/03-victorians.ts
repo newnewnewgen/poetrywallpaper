@@ -81,49 +81,7 @@ A piercing pain, a killing sin,
 And to my dead heart run them in!
 `,
   },
-  {
-    title: "If—",
-    author: "Rudyard Kipling",
-    year: 1910,
-    text: `
-If you can keep your head when all about you
-    Are losing theirs and blaming it on you,
-If you can trust yourself when all men doubt you,
-    But make allowance for their doubting too;
-If you can wait and not be tired by waiting,
-    Or being lied about, don't deal in lies,
-Or being hated, don't give way to hating,
-    And yet don't look too good, nor talk too wise:
-
-If you can dream—and not make dreams your master;
-    If you can think—and not make thoughts your aim;
-If you can meet with Triumph and Disaster
-    And treat those two impostors just the same;
-If you can bear to hear the truth you've spoken
-    Twisted by knaves to make a trap for fools,
-Or watch the things you gave your life to, broken,
-    And stoop and build 'em up with worn-out tools:
-
-If you can make one heap of all your winnings
-    And risk it on one turn of pitch-and-toss,
-And lose, and start again at your beginnings
-    And never breathe a word about your loss;
-If you can force your heart and nerve and sinew
-    To serve your turn long after they are gone,
-And so hold on when there is nothing in you
-    Except the Will which says to them: 'Hold on!'
-
-If you can talk with crowds and keep your virtue,
-    Or walk with Kings—nor lose the common touch,
-If neither foes nor loving friends can hurt you,
-    If all men count with you, but none too much;
-If you can fill the unforgiving minute
-    With sixty seconds' worth of distance run,
-Yours is the Earth and everything that's in it,
-    And—which is more—you'll be a Man, my son!
-`,
-  },
-  {
+    {
     title: "Cities and Thrones and Powers",
     author: "Rudyard Kipling",
     year: 1906,
@@ -156,38 +114,7 @@ Shadow to shadow, well persuaded, saith,
     "See how our works endure!"
 `,
   },
-  {
-    title: "Afterwards",
-    author: "Thomas Hardy",
-    year: 1917,
-    text: `
-When the Present has latched its postern behind my tremulous stay,
-    And the May month flaps its glad green leaves like wings,
-Delicate-filmed as new-spun silk, will the neighbours say,
-    "He was a man who used to notice such things"?
-
-If it be in the dusk when, like an eyelid's soundless blink,
-    The dewfall-hawk comes crossing the shades to alight
-Upon the wind-warped upland thorn, a gazer may think,
-    "To him this must have been a familiar sight."
-
-If I pass during some nocturnal blackness, mothy and warm,
-    When the hedgehog travels furtively over the lawn,
-One may say, "He strove that such innocent creatures should come to no harm,
-    But he could do little for them; and now he is gone."
-
-If, when hearing that I have been stilled at last, they stand at the door,
-    Watching the full-starred heavens that winter sees,
-Will this thought rise on those who will meet my face no more,
-    "He was one who had an eye for such mysteries"?
-
-And will any say when my bell of quittance is heard in the gloom,
-    And a crossing breeze cuts a pause in its outrollings,
-Till they rise again, as they were a new bell's boom,
-    "He hears it not now, but used to notice such things"?
-`,
-  },
-  {
+    {
     title: "The Self-Unseeing",
     author: "Thomas Hardy",
     year: 1901,
@@ -229,28 +156,7 @@ And shakes this fragile frame at eve
 With throbbings of noontide.
 `,
   },
-  {
-    title: "The Lake Isle of Innisfree",
-    author: "W. B. Yeats",
-    year: 1890,
-    text: `
-I will arise and go now, and go to Innisfree,
-And a small cabin build there, of clay and wattles made;
-Nine bean-rows will I have there, a hive for the honey-bee,
-    And live alone in the bee-loud glade.
-
-And I shall have some peace there, for peace comes dropping slow,
-Dropping from the veils of the morning to where the cricket sings;
-There midnight's all a glimmer, and noon a purple glow,
-    And evening full of the linnet's wings.
-
-I will arise and go now, for always night and day
-I hear lake water lapping with low sounds by the shore;
-While I stand on the roadway, or on the pavements grey,
-    I hear it in the deep heart's core.
-`,
-  },
-  {
+    {
     title: "When You Are Old",
     author: "W. B. Yeats",
     year: 1893,
@@ -271,48 +177,7 @@ And paced upon the mountains overhead
 And hid his face amid a crowd of stars.
 `,
   },
-  {
-    title: "The Wild Swans at Coole",
-    author: "W. B. Yeats",
-    year: 1917,
-    text: `
-The trees are in their autumn beauty,
-The woodland paths are dry,
-Under the October twilight the water
-Mirrors a still sky;
-Upon the brimming water among the stones
-Are nine-and-fifty swans.
-
-The nineteenth autumn has come upon me
-Since I first made my count;
-I saw, before I had well finished,
-All suddenly mount
-And scatter wheeling in great broken rings
-Upon their clamorous wings.
-
-I have looked upon those brilliant creatures,
-And now my heart is sore.
-All's changed since I, hearing at twilight,
-The first time on this shore,
-The bell-beat of their wings above my head,
-Trod with a lighter tread.
-
-Unwearied still, lover by lover,
-They paddle in the cold
-Companionable streams or climb the air;
-Their hearts have not grown old;
-Passion or conquest, wander where they will,
-Attend upon them still.
-
-But now they drift on the still water,
-Mysterious, beautiful;
-Among what rushes will they build,
-By what lake's edge or pool
-Delight men's eyes when I awake some day
-To find they have flown away?
-`,
-  },
-  {
+    {
     title: "An Irish Airman Foresees His Death",
     author: "W. B. Yeats",
     year: 1919,
@@ -386,49 +251,7 @@ I heard the old, old men say,
 Like the waters."
 `,
   },
-  {
-    title: "Sailing to Byzantium",
-    author: "W. B. Yeats",
-    year: 1928,
-    text: `
-That is no country for old men. The young
-In one another's arms, birds in the trees,
-—Those dying generations—at their song,
-The salmon-falls, the mackerel-crowded seas,
-Fish, flesh, or fowl, commend all summer long
-Whatever is begotten, born, and dies.
-Caught in that sensual music all neglect
-Monuments of unageing intellect.
-
-An aged man is but a paltry thing,
-A tattered coat upon a stick, unless
-Soul clap its hands and sing, and louder sing
-For every tatter in its mortal dress,
-Nor is there singing school but studying
-Monuments of its own magnificence;
-And therefore I have sailed the seas and come
-To the holy city of Byzantium.
-
-O sages standing in God's holy fire
-As in the gold mosaic of a wall,
-Come from the holy fire, perne in a gyre,
-And be the singing-masters of my soul.
-Consume my heart away; sick with desire
-And fastened to a dying animal
-It knows not what it is; and gather me
-Into the artifice of eternity.
-
-Once out of nature I shall never take
-My bodily form from any natural thing,
-But such a form as Grecian goldsmiths make
-Of hammered gold and gold enamelling
-To keep a drowsy Emperor awake;
-Or set upon a golden bough to sing
-To lords and ladies of Byzantium
-Of what is past, or passing, or to come.
-`,
-  },
-  {
+    {
     title: "Down by the Salley Gardens",
     author: "W. B. Yeats",
     year: 1889,

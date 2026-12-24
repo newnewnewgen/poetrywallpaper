@@ -148,28 +148,7 @@ Or who his spoil of beauty can forbid?
     That in black ink my love may still shine bright.
 `,
   },
-  {
-    title: "Sonnet 71: No longer mourn for me when I am dead",
-    author: "William Shakespeare",
-    year: 1609,
-    text: `
-No longer mourn for me when I am dead
-Than you shall hear the surly sullen bell
-Give warning to the world that I am fled
-From this vile world, with vilest worms to dwell:
-Nay, if you read this line, remember not
-The hand that writ it; for I love you so
-That I in your sweet thoughts would be forgot
-If thinking on me then should make you woe.
-O, if, I say, you look upon this verse
-When I perhaps compounded am with clay,
-Do not so much as my poor name rehearse,
-But let your love even with my life decay,
-    Lest the wise world should look into your moan
-    And mock you with me after I am gone.
-`,
-  },
-  {
+    {
     title: "Sonnet 104: To me, fair friend, you never can be old",
     author: "William Shakespeare",
     year: 1609,
@@ -252,42 +231,7 @@ Told by an idiot, full of sound and fury,
 Signifying nothing.
 `,
   },
-  {
-    title: "All the world's a stage",
-    author: "William Shakespeare",
-    year: 1623,
-    text: `
-All the world's a stage,
-And all the men and women merely players;
-They have their exits and their entrances;
-And one man in his time plays many parts,
-His acts being seven ages. At first the infant,
-Mewling and puking in the nurse's arms;
-And then the whining school-boy, with his satchel
-And shining morning face, creeping like snail
-Unwillingly to school. And then the lover,
-Sighing like furnace, with a woeful ballad
-Made to his mistress' eyebrow. Then a soldier,
-Full of strange oaths, and bearded like the pard,
-Jealous in honour, sudden and quick in quarrel,
-Seeking the bubble reputation
-Even in the cannon's mouth. And then the justice,
-In fair round belly with good capon lined,
-With eyes severe and beard of formal cut,
-Full of wise saws and modern instances;
-And so he plays his part. The sixth age shifts
-Into the lean and slipper'd pantaloon,
-With spectacles on nose and pouch on side;
-His youthful hose, well saved, a world too wide
-For his shrunk shank; and his big manly voice,
-Turning again toward childish treble, pipes
-And whistles in his sound. Last scene of all,
-That ends this strange eventful history,
-Is second childishness and mere oblivion;
-Sans teeth, sans eyes, sans taste, sans everything.
-`,
-  },
-  {
+    {
     title: "Under the greenwood tree",
     author: "William Shakespeare",
     year: 1623,
@@ -311,41 +255,7 @@ Come hither, come hither, come hither:
 But winter and rough weather.
 `,
   },
-  {
-    title: "It was a lover and his lass",
-    author: "William Shakespeare",
-    year: 1623,
-    text: `
-It was a lover and his lass,
-    With a hey, and a ho, and a hey nonino,
-That o'er the green corn-field did pass,
-    In the spring time, the only pretty ring time,
-When birds do sing, hey ding a ding, ding:
-Sweet lovers love the spring.
-
-Between the acres of the rye,
-    With a hey, and a ho, and a hey nonino,
-These pretty country folks would lie,
-    In the spring time, the only pretty ring time,
-When birds do sing, hey ding a ding, ding:
-Sweet lovers love the spring.
-
-This carol they began that hour,
-    With a hey, and a ho, and a hey nonino,
-How that a life was but a flower
-    In the spring time, the only pretty ring time,
-When birds do sing, hey ding a ding, ding:
-Sweet lovers love the spring.
-
-And therefore take the present time,
-    With a hey, and a ho, and a hey nonino,
-For love is crownèd with the prime
-    In the spring time, the only pretty ring time,
-When birds do sing, hey ding a ding, ding:
-Sweet lovers love the spring.
-`,
-  },
-  {
+    {
     title: "Even Such Is Time",
     author: "Sir Walter Raleigh",
     year: 1628,
@@ -430,67 +340,7 @@ Though love and all his pleasures are but toys,
     They shorten tedious nights.
 `,
   },
-  {
-    title: "The Sun Rising",
-    author: "John Donne",
-    year: 1633,
-    text: `
-Busy old fool, unruly sun,
-    Why dost thou thus,
-Through windows, and through curtains call on us?
-Must to thy motions lovers' seasons run?
-    Saucy pedantic wretch, go chide
-    Late school boys and sour prentices,
-Go tell court huntsmen that the king will ride,
-Call country ants to harvest offices,
-Love, all alike, no season knows nor clime,
-Nor hours, days, months, which are the rags of time.
-
-Thy beams, so reverend and strong
-    Why shouldst thou think?
-I could eclipse and cloud them with a wink,
-But that I would not lose her sight so long;
-    If her eyes have not blinded thine,
-    Look, and tomorrow late, tell me,
-Whether both th' Indias of spice and mine
-Be where thou leftst them, or lie here with me.
-Ask for those kings whom thou saw'st yesterday,
-And thou shalt hear, All here in one bed lay.
-
-She's all states, and all princes, I,
-    Nothing else is.
-Princes do but play us; compared to this,
-All honour's mimic, all wealth alchemy.
-    Thou, sun, art half as happy as we,
-    In that the world's contracted thus;
-Thine age asks ease, and since thy duties be
-To warm the world, that's done in warming us.
-Shine here to us, and thou art everywhere;
-This bed thy centre is, these walls, thy sphere.
-`,
-  },
-  {
-    title: "Death, be not proud",
-    author: "John Donne",
-    year: 1633,
-    text: `
-Death, be not proud, though some have called thee
-Mighty and dreadful, for thou art not so;
-For those whom thou think'st thou dost overthrow
-Die not, poor Death, nor yet canst thou kill me.
-From rest and sleep, which but thy pictures be,
-Much pleasure; then from thee much more must flow,
-And soonest our best men with thee do go,
-Rest of their bones, and soul's delivery.
-Thou art slave to fate, chance, kings, and desperate men,
-And dost with poison, war, and sickness dwell,
-And poppy or charms can make us sleep as well
-And better than thy stroke; why swell'st thou then?
-One short sleep past, we wake eternally
-And death shall be no more; Death, thou shalt die.
-`,
-  },
-  {
+      {
     title: "Virtue",
     author: "George Herbert",
     year: 1633,
@@ -516,34 +366,7 @@ But though the whole world turn to coal,
     Then chiefly lives.
 `,
   },
-  {
-    title: "Life",
-    author: "George Herbert",
-    year: 1633,
-    text: `
-I made a posy, while the day ran by:
-Here will I smell my remnant out, and tie
-    My life within this band.
-But Time did beckon to the flowers, and they
-By noon most cunningly did steal away,
-    And wither'd in my hand.
-
-My hand was next to them, and then my heart;
-I took, without more thinking, in good part
-    Time's gentle admonition;
-Who did so sweetly death's sad taste convey,
-Making my mind to smell my fatal day,
-    Yet sugaring the suspicion.
-
-Farewell, dear flowers, sweetly your time ye spent,
-Fit, while ye lived, for smell or ornament,
-    And after death for cures.
-I follow straight without complaints or grief,
-Since, if my scent be good, I care not if
-    It be as short as yours.
-`,
-  },
-  {
+    {
     title: "To Blossoms",
     author: "Robert Herrick",
     year: 1648,
@@ -638,63 +461,7 @@ Toward which Time leads me, and the will of Heaven;
     As ever in my great Task-Master's eye.
 `,
   },
-  {
-    title: "On Time",
-    author: "John Milton",
-    year: 1645,
-    text: `
-Fly, envious Time, till thou run out thy race,
-Call on the lazy leaden-stepping hours,
-Whose speed is but the heavy plummet's pace;
-And glut thyself with what thy womb devours,
-Which is no more than what is false and vain,
-And merely mortal dross;
-So little is our loss,
-So little is thy gain.
-For when as each thing bad thou hast entomb'd,
-And last of all thy greedy self consum'd,
-Then long Eternity shall greet our bliss
-With an individual kiss,
-And Joy shall overtake us as a flood;
-When every thing that is sincerely good
-And perfectly divine,
-With truth, and peace, and love, shall ever shine
-About the supreme throne
-Of Him, t' whose happy-making sight alone
-When once our heav'nly-guided soul shall climb,
-Then all this earthy grossness quit,
-Attir'd with stars, we shall for ever sit,
-    Triumphing over Death, and Chance, and thee, O Time.
-`,
-  },
-  {
-    title: "Of the Last Verses in the Book",
-    author: "Edmund Waller",
-    year: 1686,
-    text: `
-When we for age could neither read nor write,
-The subject made us able to indite;
-The soul, with nobler resolutions deck'd,
-The body stooping, does herself erect.
-No mortal parts are requisite to raise
-Her that, unbodied, can her Maker praise.
-
-The seas are quiet when the winds give o'er;
-So calm are we when passions are no more!
-For then we know how vain it was to boast
-Of fleeting things, so certain to be lost.
-Clouds of affection from our younger eyes
-Conceal that emptiness which age descries.
-
-The soul's dark cottage, batter'd and decay'd,
-Lets in new light through chinks that Time has made:
-Stronger by weakness, wiser men become
-As they draw near to their eternal home.
-Leaving the old, both worlds at once they view
-That stand upon the threshold of the new.
-`,
-  },
-  {
+      {
     title: "Happy the Man (from Horace, Odes III.29)",
     author: "John Dryden, after Horace",
     year: 1685,

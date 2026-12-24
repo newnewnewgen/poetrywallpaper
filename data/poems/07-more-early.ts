@@ -135,28 +135,7 @@ Can make you live yourself in eyes of men.
     And you must live, drawn by your own sweet skill.
 `,
   },
-  {
-    title: "Sonnet 22: My glass shall not persuade me I am old",
-    author: "William Shakespeare",
-    year: 1609,
-    text: `
-My glass shall not persuade me I am old,
-So long as youth and thou are of one date;
-But when in thee time's furrows I behold,
-Then look I death my days should expiate.
-For all that beauty that doth cover thee
-Is but the seemly raiment of my heart,
-Which in thy breast doth live, as thine in me:
-How can I then be elder than thou art?
-O, therefore, love, be of thyself so wary
-As I, not for myself, but for thee will;
-Bearing thy heart, which I will keep so chary
-As tender nurse her babe from faring ill.
-    Presume not on thy heart when mine is slain;
-    Thou gavest me thine, not to give back again.
-`,
-  },
-  {
+    {
     title: "Sonnet 63: Against my love shall be, as I am now",
     author: "William Shakespeare",
     year: 1609,
@@ -286,32 +265,7 @@ Make haste therefore sweet love, whilest it is prime,
 For none can call again the passed time.
 `,
   },
-  {
-    title: "Gather the Rose (from The Faerie Queene)",
-    author: "Edmund Spenser",
-    year: 1590,
-    text: `
-Ah see, who so fair thing dost fain to see,
-In springing flower the image of thy day;
-Ah see the Virgin Rose, how sweetly she
-Doth first peep forth with bashful modesty,
-That fairer seems, the less ye see her may;
-Lo see soon after, how more bold and free
-Her bared bosom she doth broad display;
-Lo see soon after, how she fades, and falls away.
-
-So passeth, in the passing of a day,
-Of mortal life the leaf, the bud, the flower,
-Ne more doth flourish after first decay,
-That erst was sought to deck both bed and bower,
-Of many a Lady, and many a Paramour:
-Gather therefore the Rose, whilst yet is prime,
-For soon comes age, that will her pride deflower:
-Gather the Rose of love, whilst yet is time,
-Whilst loving thou mayst loved be with equal crime.
-`,
-  },
-  {
+    {
     title: "Look, Delia, how we 'steem the half-blown rose (Delia 31)",
     author: "Samuel Daniel",
     year: 1592,
@@ -332,122 +286,7 @@ Then do not thou such treasure waste in vain,
 But love now whilst thou mayst be loved again.
 `,
   },
-  {
-    title: "His Golden Locks Time Hath to Silver Turned",
-    author: "George Peele",
-    year: 1590,
-    text: `
-His golden locks time hath to silver turn'd;
-    O time too swift, O swiftness never ceasing!
-His youth 'gainst time and age hath ever spurn'd,
-    But spurn'd in vain; youth waneth by increasing:
-Beauty, strength, youth, are flowers but fading seen;
-Duty, faith, love, are roots, and ever green.
-
-His helmet now shall make a hive for bees;
-    And, lovers' sonnets turn'd to holy psalms,
-A man-at-arms must now serve on his knees,
-    And feed on prayers, which are age his alms:
-But though from court to cottage he depart,
-His saint is sure of his unspotted heart.
-
-And when he saddest sits in homely cell,
-    He'll teach his swains this carol for a song,—
-'Blest be the hearts that wish my sovereign well,
-    Curst be the souls that think her any wrong.'
-Goddess, allow this aged man his right
-To be your beadsman now that was your knight.
-`,
-  },
-  {
-    title: "Elegy, Written in the Tower",
-    author: "Chidiock Tichborne",
-    year: 1586,
-    text: `
-My prime of youth is but a frost of cares,
-My feast of joy is but a dish of pain,
-My crop of corn is but a field of tares,
-And all my good is but vain hope of gain;
-The day is past, and yet I saw no sun,
-And now I live, and now my life is done.
-
-My tale was heard and yet it was not told,
-My fruit is fallen, and yet my leaves are green,
-My youth is spent and yet I am not old,
-I saw the world and yet I was not seen;
-My thread is cut and yet it is not spun,
-And now I live, and now my life is done.
-
-I sought my death and found it in my womb,
-I looked for life and saw it was a shade,
-I trod the earth and knew it was my tomb,
-And now I die, and now I was but made;
-My glass is full, and now my glass is run,
-And now I live, and now my life is done.
-`,
-  },
-  {
-    title: "What If a Day",
-    author: "Thomas Campion (attributed)",
-    year: 1606,
-    text: `
-What if a day, or a month, or a year
-Crown thy delights with a thousand sweet contentings?
-Cannot a chance of a night or an hour
-Cross thy desires with as many sad tormentings?
-    Fortune, honour, beauty, youth
-    Are but blossoms dying;
-    Wanton pleasure, doting love,
-    Are but shadows flying.
-    All our joys are but toys,
-    Idle thoughts deceiving;
-    None have power of an hour
-    In their lives' bereaving.
-
-Earth's but a point to the world, and a man
-Is but a point to the world's compared centre:
-Shall then a point of a point be so vain
-As to triumph in a silly point's adventure?
-    All is hazard that we have,
-    There is nothing biding;
-    Days of pleasure are like streams
-    Through fair meadows gliding.
-    Weal and woe, time doth go,
-    Time is never turning:
-    Secret fates guide our states,
-    Both in mirth and mourning.
-`,
-  },
-  {
-    title: "Kiss Me, Sweet",
-    author: "Ben Jonson, after Catullus",
-    year: 1616,
-    text: `
-Kiss me, sweet: the wary lover
-Can your favours keep, and cover,
-When the common courting jay
-All your bounties will betray.
-Kiss again! no creature comes.
-Kiss, and score up wealthy sums
-On my lips, thus hardly sundered,
-While you breathe. First give a hundred,
-Then a thousand, then another
-Hundred, then unto the t'other
-Add a thousand, and so more:
-Till you equal with the store,
-All the grass that Romney yields,
-Or the sands in Chelsea fields,
-Or the drops in silver Thames,
-Or the stars that gild his streams,
-In the silent summer-nights,
-When youths ply their stol'n delights;
-That the curious may not know
-How to tell 'em as they flow,
-And the envious, when they find
-What their number is, be pined.
-`,
-  },
-  {
+          {
     title: "This Life, Which Seems So Fair",
     author: "William Drummond of Hawthornden",
     year: 1616,
@@ -546,36 +385,7 @@ I dwell.
 Farewell.
 `,
   },
-  {
-    title: "To Phyllis",
-    author: "Edmund Waller",
-    year: 1645,
-    text: `
-Phyllis! why should we delay
-Pleasures shorter than the day?
-Could we (which we never can)
-Stretch our lives beyond their span,
-Beauty like a shadow flies,
-And our youth before us dies.
-Or would youth and beauty stay,
-Love hath wings, and will away.
-Love hath swifter wings than Time;
-Change in love to heaven does climb.
-Gods, that never change their state,
-Vary oft their love and hate.
-Phyllis! to this truth we owe
-All the love betwixt us two.
-Let not you and I inquire
-What has been our past desire;
-On what shepherds you have smiled,
-Or what nymphs I have beguiled;
-Leave it to the planets too,
-What we shall hereafter do;
-For the joys we now may prove,
-Take advice of present love.
-`,
-  },
-  {
+    {
     title: "Sic Vita",
     author: "Henry King",
     year: 1657,
@@ -594,40 +404,7 @@ Is straight called in, and paid to night.
     The flight is past, and man forgot.
 `,
   },
-  {
-    title: "The Glories of Our Blood and State",
-    author: "James Shirley",
-    year: 1659,
-    text: `
-The glories of our blood and state
-    Are shadows, not substantial things;
-There is no armour against Fate;
-    Death lays his icy hand on kings:
-        Sceptre and Crown
-        Must tumble down,
-And in the dust be equal made
-With the poor crooked scythe and spade.
-
-Some men with swords may reap the field,
-    And plant fresh laurels where they kill:
-But their strong nerves at last must yield;
-    They tame but one another still:
-        Early or late
-        They stoop to fate,
-And must give up their murmuring breath
-When they, pale captives, creep to death.
-
-The garlands wither on your brow;
-    Then boast no more your mighty deeds!
-Upon Death's purple altar now
-    See where the victor-victim bleeds.
-        Your heads must come
-        To the cold tomb:
-Only the actions of the just
-Smell sweet and blossom in their dust.
-`,
-  },
-  {
+    {
     title: "The Epicure",
     author: "Abraham Cowley, after Anacreon",
     year: 1656,
@@ -646,75 +423,7 @@ Let's banish business, banish sorrow;
 To the gods belong to-morrow.
 `,
   },
-  {
-    title: "Drinking",
-    author: "Abraham Cowley, after Anacreon",
-    year: 1656,
-    text: `
-The thirsty earth soaks up the rain,
-And drinks and gapes for drink again;
-The plants suck in the earth, and are
-With constant drinking fresh and fair;
-The sea itself (which one would think
-Should have but little need of drink)
-Drinks ten thousand rivers up,
-So fill'd that they o'erflow the cup.
-The busy Sun (and one would guess
-By 's drunken fiery face no less)
-Drinks up the sea, and when he 's done,
-The Moon and Stars drink up the Sun:
-They drink and dance by their own light,
-They drink and revel all the night:
-Nothing in Nature 's sober found,
-But an eternal health goes round.
-Fill up the bowl, then, fill it high,
-Fill all the glasses there—for why
-Should every creature drink but I?
-Why, man of morals, tell me why?
-`,
-  },
-  {
-    title: "The Grasshopper",
-    author: "Abraham Cowley, after Anacreon",
-    year: 1656,
-    text: `
-Happy insect, what can be
-In happiness compared to thee?
-Fed with nourishment divine,
-The dewy morning's gentle wine!
-Nature waits upon thee still,
-And thy verdant cup does fill;
-'Tis fill'd wherever thou dost tread,
-Nature's self's thy Ganymede.
-Thou dost drink, and dance, and sing,
-Happier than the happiest king!
-All the fields which thou dost see,
-All the plants belong to thee;
-All that summer hours produce,
-Fertile made with early juice.
-Man for thee does sow and plough;
-Farmer he, and landlord thou!
-Thou dost innocently joy;
-Nor does thy luxury destroy;
-The shepherd gladly heareth thee,
-More harmonious than he.
-Thee country hinds with gladness hear,
-Prophet of the ripen'd year!
-Thee Phoebus loves, and does inspire;
-Phoebus is himself thy sire.
-To thee, of all things upon earth,
-Life is no longer than thy mirth.
-Happy insect, happy thou!
-Dost neither age nor winter know;
-But when thou'st drunk, and danced, and sung
-Thy fill, the flowery leaves among
-(Voluptuous and wise withal,
-Epicurean animal!)
-Sated with thy summer feast,
-Thou retir'st to endless rest.
-`,
-  },
-  {
+      {
     title: "To-morrow",
     author: "Abraham Cowley, after Martial",
     year: 1656,
@@ -753,41 +462,7 @@ This live-long minute true to thee,
     'Tis all that heaven allows.
 `,
   },
-  {
-    title: "The Wild Honey Suckle",
-    author: "Philip Freneau",
-    year: 1786,
-    text: `
-Fair flower, that dost so comely grow,
-Hid in this silent, dull retreat,
-Untouched thy honied blossoms blow,
-Unseen thy little branches greet:
-    No roving foot shall crush thee here,
-    No busy hand provoke a tear.
-
-By Nature's self in white arrayed,
-She bade thee shun the vulgar eye,
-And planted here the guardian shade,
-And sent soft waters murmuring by;
-    Thus quietly thy summer goes,
-    Thy days declining to repose.
-
-Smit with those charms, that must decay,
-I grieve to see your future doom;
-They died—nor were those flowers more gay,
-The flowers that did in Eden bloom;
-    Unpitying frosts, and Autumn's power
-    Shall leave no vestige of this flower.
-
-From morning suns and evening dews
-At first thy little being came:
-If nothing once, you nothing lose,
-For when you die you are the same;
-    The space between, is but an hour,
-    The frail duration of a flower.
-`,
-  },
-  {
+    {
     title: "A Bottle and a Friend",
     author: "Robert Burns",
     year: 1787,
@@ -820,151 +495,7 @@ Nae man can tether time or tide;
 The hour approaches Tam maun ride.
 `,
   },
-  {
-    title: "The Tables Turned",
-    author: "William Wordsworth",
-    year: 1798,
-    text: `
-Up! up! my Friend, and quit your books;
-Or surely you'll grow double:
-Up! up! my Friend, and clear your looks;
-Why all this toil and trouble?
-
-The sun, above the mountain's head,
-A freshening lustre mellow
-Through all the long green fields has spread,
-His first sweet evening yellow.
-
-Books! 'tis a dull and endless strife:
-Come, hear the woodland linnet,
-How sweet his music! on my life,
-There's more of wisdom in it.
-
-And hark! how blithe the throstle sings!
-He, too, is no mean preacher:
-Come forth into the light of things,
-Let Nature be your Teacher.
-
-She has a world of ready wealth,
-Our minds and hearts to bless—
-Spontaneous wisdom breathed by health,
-Truth breathed by cheerfulness.
-
-One impulse from a vernal wood
-May teach you more of man,
-Of moral evil and of good,
-Than all the sages can.
-
-Sweet is the lore which Nature brings;
-Our meddling intellect
-Mis-shapes the beauteous forms of things:—
-We murder to dissect.
-
-Enough of Science and of Art;
-Close up those barren leaves;
-Come forth, and bring with you a heart
-That watches and receives.
-`,
-  },
-  {
-    title: "To My Sister",
-    author: "William Wordsworth",
-    year: 1798,
-    text: `
-It is the first mild day of March:
-Each minute sweeter than before
-The redbreast sings from the tall larch
-That stands beside our door.
-
-There is a blessing in the air,
-Which seems a sense of joy to yield
-To the bare trees, and mountains bare,
-And grass in the green field.
-
-My sister! ('tis a wish of mine)
-Now that our morning meal is done,
-Make haste, your morning task resign;
-Come forth and feel the sun.
-
-Edward will come with you;—and, pray,
-Put on with speed your woodland dress;
-And bring no book: for this one day
-We'll give to idleness.
-
-No joyless forms shall regulate
-Our living calendar:
-We from to-day, my Friend, will date
-The opening of the year.
-
-Love, now a universal birth,
-From heart to heart is stealing,
-From earth to man, from man to earth:
-—It is the hour of feeling.
-
-One moment now may give us more
-Than years of toiling reason:
-Our minds shall drink at every pore
-The spirit of the season.
-
-Some silent laws our hearts will make,
-Which they shall long obey:
-We for the year to come may take
-Our temper from to-day.
-
-And from the blessed power that rolls
-About, below, above,
-We'll frame the measure of our souls:
-They shall be tuned to love.
-
-Then come, my Sister! come, I pray,
-With speed put on your woodland dress;
-And bring no book: for this one day
-We'll give to idleness.
-`,
-  },
-  {
-    title: "Hunting Song",
-    author: "Sir Walter Scott",
-    year: 1808,
-    text: `
-Waken, lords and ladies gay,
-On the mountain dawns the day;
-All the jolly chase is here
-With hawk and horse and hunting-spear;
-Hounds are in their couples yelling,
-Hawks are whistling, horns are knelling,
-Merrily, merrily mingle they,
-'Waken, lords and ladies gay.'
-
-Waken, lords and ladies gay,
-The mist has left the mountain gray,
-Springlets in the dawn are steaming,
-Diamonds on the brake are gleaming,
-And foresters have busy been
-To track the buck in thicket green;
-Now we come to chant our lay
-'Waken, lords and ladies gay.'
-
-Waken, lords and ladies gay,
-To the green-wood haste away;
-We can show you where he lies,
-Fleet of foot and tall of size;
-We can show the marks he made
-When 'gainst the oak his antlers fray'd;
-You shall see him brought to bay;
-'Waken, lords and ladies gay.'
-
-Louder, louder chant the lay
-Waken, lords and ladies gay!
-Tell them youth and mirth and glee
-Run a course as well as we;
-Time, stern huntsman! who can baulk,
-Stanch as hound and fleet as hawk;
-Think of this, and rise with day,
-Gentle lords and ladies gay!
-`,
-  },
-  {
+        {
     title: "Time",
     author: "Percy Bysshe Shelley",
     year: 1824,
@@ -1002,46 +533,7 @@ He has his Winter too of pale misfeature,
 Or else he would forego his mortal nature.
 `,
   },
-  {
-    title: "Ode on Melancholy",
-    author: "John Keats",
-    year: 1820,
-    text: `
-No, no, go not to Lethe, neither twist
-    Wolf's-bane, tight-rooted, for its poisonous wine;
-Nor suffer thy pale forehead to be kiss'd
-    By nightshade, ruby grape of Proserpine;
-        Make not your rosary of yew-berries,
-    Nor let the beetle, nor the death-moth be
-        Your mournful Psyche, nor the downy owl
-A partner in your sorrow's mysteries;
-    For shade to shade will come too drowsily,
-        And drown the wakeful anguish of the soul.
-
-But when the melancholy fit shall fall
-    Sudden from heaven like a weeping cloud,
-That fosters the droop-headed flowers all,
-    And hides the green hill in an April shroud;
-Then glut thy sorrow on a morning rose,
-    Or on the rainbow of the salt sand-wave,
-        Or on the wealth of globed peonies;
-Or if thy mistress some rich anger shows,
-    Emprison her soft hand, and let her rave,
-        And feed deep, deep upon her peerless eyes.
-
-She dwells with Beauty—Beauty that must die;
-    And Joy, whose hand is ever at his lips
-Bidding adieu; and aching Pleasure nigh,
-    Turning to poison while the bee-mouth sips:
-Ay, in the very temple of Delight
-    Veil'd Melancholy has her sovran shrine,
-        Though seen of none save him whose strenuous tongue
-    Can burst Joy's grape against his palate fine;
-His soul shall taste the sadness of her might,
-        And be among her cloudy trophies hung.
-`,
-  },
-  {
+    {
     title: "Time of Roses",
     author: "Thomas Hood",
     year: 1827,

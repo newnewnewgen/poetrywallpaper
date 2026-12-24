@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { dayOfYear, poemFor } from "@/lib/poemOfTheDay";
 import { CHAR_WIDTH, fitPoem, LINE_HEIGHT } from "@/lib/typeset";
+import { loadBackground, type Background } from "@/lib/background";
 
 /**
  * Today's poem as a lock-screen wallpaper, for a phone automation to fetch.
@@ -25,6 +26,18 @@ import { CHAR_WIDTH, fitPoem, LINE_HEIGHT } from "@/lib/typeset";
  *   bottom  pixels left clear at the bottom for the shortcuts. Default 16% of h.
  *   side    pixels left clear at each side. Default 12% of w, because lock
  *           screens zoom the wallpaper a little and clip the edges.
+ *   bg      a background of your own: the name of a file in
+ *           public/backgrounds (bg=mine for mine.jpg or mine.png), or a
+ *           whole https address of a JPEG or PNG. The poem sits on a soft
+ *           panel over it, in whichever ink reads against that part of the
+ *           picture. If the image cannot be read, plain paper is used and
+ *           the X-Background header says why.
+ *   ink     light | dark, to choose the ink over a background yourself.
+ *   scrim   0 to 1, how solid the panel behind the poem is. Default 0.72,
+ *           or 0.9 where the picture under the poem is part light and part
+ *           dark.
+ *   veil    0 to 1, how much the picture is darkened. Default 0.5 at night,
+ *           0 by day.
  *
  * The poem sits in the band between those margins, at the largest size at
  * which it fits whole in one column; a long poem goes into two or three
@@ -80,7 +93,7 @@ const num = (v: string | null, d: number, lo: number, hi: number) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d;
 };
 
-export function GET(req: Request) {
+export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const tz = q.get("tz") || "UTC";
   const now = nowIn(tz);
@@ -99,7 +112,19 @@ export function GET(req: Request) {
   const themeQ = q.get("theme");
   const theme =
     themeQ === "dark" || themeQ === "light" ? themeQ : now.hour < 7 || now.hour >= 19 ? "dark" : "light";
-  const c = PALETTE[theme];
+  let c = PALETTE[theme];
+
+  // A background of the reader's own, if asked for and readable.
+  const bgName = q.get("bg");
+  let bg: Background | null = null;
+  let bgNote = "";
+  if (bgName) {
+    try {
+      bg = await loadBackground(bgName);
+    } catch (e) {
+      bgNote = e instanceof Error ? e.message : "background: could not be read";
+    }
+  }
 
   const w = num(q.get("w"), 1080, 320, 2160);
   const h = num(q.get("h"), 2340, 480, 4320);
@@ -117,7 +142,10 @@ export function GET(req: Request) {
   // Sizes scale with the width, so a narrower phone gets the same number of
   // columns at the same apparent size.
   const s = w / 1080;
-  const layout = fitPoem(poem, w - side * 2, h - top - bottom, {
+  // Over a picture the poem sits on a panel, and the panel's padding comes
+  // out of the measure.
+  const pad = bg ? Math.round(36 * s) : 0;
+  const layout = fitPoem(poem, w - side * 2 - pad * 2, h - top - bottom - pad * 2, {
     max: Math.round(40 * s),
     min: Math.round(26 * s),
     nowrapMin: Math.round(22 * s),
@@ -126,6 +154,30 @@ export function GET(req: Request) {
   });
   const lh = layout.fontSize * LINE_HEIGHT;
   const ch = layout.fontSize * CHAR_WIDTH;
+
+  // Where the block of text will sit, so the ink can be chosen against the
+  // picture under it rather than the picture as a whole.
+  const longest = (ls: string[]) => Math.max(0, ...ls.map((l) => l.length));
+  const colsW = layout.columns.reduce((acc, col, i) => acc + longest(col) * ch + (i ? layout.gutter * ch : 0), 0);
+  const blockW = Math.max(longest(layout.head) * ch, longest(layout.tail) * ch, colsW) + pad * 2;
+  const blockH = (layout.head.length + layout.rows + layout.tail.length) * lh + pad * 2;
+  const blockX = side;
+  const blockY = top + (h - top - bottom - blockH) / 2;
+
+  const veil = bg ? num(q.get("veil"), theme === "dark" ? 50 : 0, 0, 100) / 100 : 0;
+  let scrim = 0;
+  let inkChoice: "light" | "dark" = c === PALETTE.light ? "dark" : "light";
+  if (bg) {
+    const under = bg.brightnessUnder({ w, h }, { x: blockX, y: blockY, w: blockW, h: blockH });
+    const inkQ = q.get("ink");
+    if (inkQ === "light" || inkQ === "dark") inkChoice = inkQ;
+    else inkChoice = under.mean * (1 - veil) > 0.5 ? "dark" : "light";
+    c = inkChoice === "dark" ? PALETTE.light : PALETTE.dark;
+    // A panel over a patchy picture (sky and hill, say) needs to be nearly
+    // solid, or the light part shows through and greys the ink.
+    scrim = num(q.get("scrim"), under.spread > 0.35 ? 90 : 72, 0, 100) / 100;
+  }
+  const panel = inkChoice === "dark" ? `rgba(250,248,242,${scrim})` : `rgba(11,11,11,${scrim})`;
 
   const line = (text: string, i: number, dim = false, bold = false) => (
     <div
@@ -144,6 +196,7 @@ export function GET(req: Request) {
           height: h,
           display: "flex",
           flexDirection: "column",
+          position: "relative",
           backgroundColor: c.paper,
           color: c.ink,
           fontFamily: "Courier Prime",
@@ -154,7 +207,37 @@ export function GET(req: Request) {
           paddingRight: side,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
+        {bg && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={bg.dataUri}
+            alt=""
+            width={w}
+            height={h}
+            style={{ position: "absolute", top: 0, left: 0, width: w, height: h, objectFit: "cover" }}
+          />
+        )}
+        {bg && veil > 0 && (
+          <div style={{ position: "absolute", top: 0, left: 0, width: w, height: h, backgroundColor: `rgba(0,0,0,${veil})` }} />
+        )}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "flex-start",
+            flexGrow: 1,
+          }}
+        >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            padding: pad,
+            borderRadius: bg ? Math.round(20 * s) : 0,
+            backgroundColor: bg ? panel : "transparent",
+          }}
+        >
           {layout.head.map((t, i) => line(t, i, i === 1, i === 0))}
           <div style={{ display: "flex", flexDirection: "row" }}>
             {layout.columns.map((col, ci) => (
@@ -173,6 +256,7 @@ export function GET(req: Request) {
           </div>
           {layout.tail.map((t, i) => line(t, i, i === layout.tail.length - 1))}
         </div>
+        </div>
       </div>
     ),
     {
@@ -184,6 +268,7 @@ export function GET(req: Request) {
       ],
       headers: {
         "Cache-Control": "no-store",
+        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | scrim ${scrim} | veil ${veil}` : bgNote) : "none",
         "X-Poem": encodeURIComponent(
           `${poem.title} | ${theme} | ${layout.columns.length} col | ${layout.fontSize}px${layout.cut ? " | cut" : ""}`
         ),

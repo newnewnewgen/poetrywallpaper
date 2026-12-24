@@ -7,14 +7,15 @@ Live at https://poetrywallpaper.vercel.app
 
 ## How it works
 
-1. **The poems live in `data/poems/`.** 268 public-domain poems in
+1. **The poems live in `data/poems/`.** 173 public-domain poems in
    numbered batch files, every one carpe diem in the broad sense: time
    passing, the present moment, mortality as a spur, making the most of a
-   life. Most texts were pulled by script from PoetryDB and Project
+   life. Every one is 120 words or fewer, so it reads at a glance. Most texts were pulled by script from PoetryDB and Project
    Gutenberg editions; the rest were typed and checked against them. Each
    entry has a title, author, year of first publication, and the text
    exactly as it should print. Poems that were once in the list but are
-   about other things sit in `data/archive`, imported nowhere.
+   about other things, or run past 120 words, sit in `data/archive`,
+   imported nowhere.
 
 2. **Each day gets one poem.** The order is a shuffle seeded by the year, so
    the same day shows the same poem on every device, and the year does not
@@ -125,6 +126,10 @@ Add these to the URL after `?tz=...` with `&`.
 | `top` | pixels kept clear at the top for the clock | 22% of height |
 | `bottom` | pixels kept clear at the bottom for the shortcuts | 16% of height |
 | `side`   | pixels kept clear at each side                     | 12% of width  |
+| `bg` | a background of your own: a file name from `public/backgrounds` (`bg=mine` for `mine.jpg` or `mine.png`) or a whole `https://` address of a JPEG or PNG. If it cannot be read you get plain paper, and the `X-Background` response header says why | none |
+| `ink` | `light` or `dark`, the ink over a background | by the brightness of the picture under the poem |
+| `scrim` | how solid the panel behind the poem is, 0 to 1 | 0.72, or 0.9 where the picture under the poem is part light and part dark |
+| `veil` | how much the picture is darkened, 0 to 1 | 0.5 at night, 0 by day |
 
 Examples:
 
@@ -140,6 +145,18 @@ raise `side`; if you have room to spare, lower it.
 
 The web page takes `?d=` and `?theme=` the same way.
 
+## Your own background
+
+1. Put a JPEG or PNG in `public/backgrounds/`, say `mine.jpg`, and push. Use a picture at least as large as your screen (1080 by 2340 on most phones); it is scaled to cover the screen and centred.
+2. Add `&bg=mine` to the wallpaper URL in your macro:
+
+   ```
+   https://poetrywallpaper.vercel.app/wallpaper?tz=America/Toronto&bg=mine
+   ```
+
+   A picture already on the web works without step 1: `&bg=https://example.com/photo.jpg`.
+3. The poem goes on a rounded panel over the picture. The ink is dark on a light picture and light on a dark one, judged from the part under the poem; at night the picture is dimmed by half. Tune it with `ink`, `scrim` and `veil` from the table above, for example `&bg=mine&scrim=0.9` for a busier photo.
+
 ## Adding or changing poems
 
 1. Open a batch in `data/poems/`, or start a new numbered file there and
@@ -149,7 +166,8 @@ The web page takes `?d=` and `?theme=` the same way.
    is a stanza break.
 3. Only use poems in the public domain. In the US that means published
    before 1930. Keep the year on the entry so this can be checked.
-4. Push to `main`.
+4. Keep it to 120 words or fewer. Longer poems go in `data/archive`.
+5. Push to `main`.
 
 Changing the list reshuffles the whole year, so add poems in batches
 rather than one at a time if you want past days to stay put.
