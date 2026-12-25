@@ -178,9 +178,9 @@ export async function GET(req: Request) {
         { w, h },
         { y: blockY - lh * 0.5, h: blockH + lh },
         {
-          radius: 14 * s * blur,
+          radius: 7 * s * blur,
           feather: Math.round(blockH * 0.35 + 120 * s),
-          frost: (inkChoice === "light" ? -0.14 : 0.16) * blur,
+          frost: (inkChoice === "light" ? -0.1 : 0.12) * blur,
         },
       );
     }
