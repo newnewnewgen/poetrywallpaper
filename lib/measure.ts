@@ -16,6 +16,7 @@ export const INTER = {
   400: file(400),
   500: file(500),
   600: file(600),
+  700: file(700),
 };
 
 const fonts = Object.fromEntries(
@@ -23,7 +24,7 @@ const fonts = Object.fromEntries(
 ) as Record<string, fontkit.Font>;
 
 /** Width of a line of text in em at the given weight, kerning included. */
-export function widthEm(text: string, weight: 400 | 500 | 600): number {
+export function widthEm(text: string, weight: 400 | 500 | 600 | 700): number {
   const f = fonts[weight];
   if (!text) return 0;
   const run = f.layout(text);

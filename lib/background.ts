@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
-import { decode as decodeJpeg } from "jpeg-js";
+import { decode as decodeJpeg, encode as encodeJpeg } from "jpeg-js";
 import { PNG } from "pngjs";
 
 /**
@@ -30,6 +30,18 @@ export type Background = {
     screen: { w: number; h: number },
     band: { x: number; y: number; w: number; h: number },
   ) => { mean: number; spread: number; rgb: [number, number, number] };
+  /**
+   * The image fitted to the screen, with a soft blur across the band the
+   * poem sits in, feathered above and below so there is no edge, and a
+   * faint frost (darker for light ink, lighter for dark). Returned as a
+   * JPEG data URI at screen size. The renderer cannot blur, so this is
+   * done in pixels here.
+   */
+  frosted: (
+    screen: { w: number; h: number },
+    band: { y: number; h: number },
+    opts: { radius: number; feather: number; frost: number },
+  ) => string;
 };
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -134,5 +146,117 @@ export async function loadBackground(bg: string): Promise<Background> {
     };
   };
 
-  return { dataUri, width: px.width, height: px.height, brightnessUnder };
+  const frosted: Background["frosted"] = (screen, band, opts) => {
+    const { w, h } = screen;
+    // Fit to the screen as object-fit: cover does, with bilinear sampling.
+    const scale = Math.max(w / px.width, h / px.height);
+    const offX = (px.width * scale - w) / 2;
+    const offY = (px.height * scale - h) / 2;
+    const out = new Uint8ClampedArray(w * h * 4);
+    const sw = px.width;
+    const sh = px.height;
+    const src = px.data;
+    for (let y = 0; y < h; y++) {
+      const sy = Math.min(sh - 1, Math.max(0, (y + offY) / scale));
+      const y0 = Math.floor(sy);
+      const y1 = Math.min(sh - 1, y0 + 1);
+      const fy = sy - y0;
+      for (let x = 0; x < w; x++) {
+        const sx = Math.min(sw - 1, Math.max(0, (x + offX) / scale));
+        const x0 = Math.floor(sx);
+        const x1 = Math.min(sw - 1, x0 + 1);
+        const fx = sx - x0;
+        const o = (y * w + x) * 4;
+        const a = (y0 * sw + x0) * 4;
+        const b = (y0 * sw + x1) * 4;
+        const c = (y1 * sw + x0) * 4;
+        const d = (y1 * sw + x1) * 4;
+        for (let k = 0; k < 3; k++) {
+          const top = src[a + k] + (src[b + k] - src[a + k]) * fx;
+          const bot = src[c + k] + (src[d + k] - src[c + k]) * fx;
+          out[o + k] = top + (bot - top) * fy;
+        }
+        out[o + 3] = 255;
+      }
+    }
+
+    // Blur only the rows that can show through the feathered band, plus
+    // the reach of the blur itself.
+    const r = Math.max(1, Math.round(opts.radius));
+    const bandTop = Math.max(0, Math.floor(band.y - opts.feather));
+    const bandBot = Math.min(h, Math.ceil(band.y + band.h + opts.feather));
+    const rowTop = Math.max(0, bandTop - r * 3);
+    const rowBot = Math.min(h, bandBot + r * 3);
+    const rows = rowBot - rowTop;
+    if (rows <= 0) return `data:image/jpeg;base64,${encodeJpeg({ data: Buffer.from(out.buffer), width: w, height: h }, 88).data.toString("base64")}`;
+    const cur = new Float32Array(rows * w * 3);
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < w; x++)
+        for (let k = 0; k < 3; k++) cur[(y * w + x) * 3 + k] = out[((y + rowTop) * w + x) * 4 + k];
+    const tmp = new Float32Array(rows * w * 3);
+    // Three box blurs approximate a Gaussian well.
+    for (let pass = 0; pass < 3; pass++) {
+      // horizontal
+      for (let y = 0; y < rows; y++) {
+        for (let k = 0; k < 3; k++) {
+          let sum = 0;
+          let n = 0;
+          for (let x = -r; x <= r; x++) {
+            const xx = Math.min(w - 1, Math.max(0, x));
+            sum += cur[(y * w + xx) * 3 + k];
+            n++;
+          }
+          for (let x = 0; x < w; x++) {
+            tmp[(y * w + x) * 3 + k] = sum / n;
+            const add = Math.min(w - 1, x + r + 1);
+            const sub = Math.max(0, x - r);
+            sum += cur[(y * w + add) * 3 + k] - cur[(y * w + sub) * 3 + k];
+          }
+        }
+      }
+      // vertical
+      for (let x = 0; x < w; x++) {
+        for (let k = 0; k < 3; k++) {
+          let sum = 0;
+          let n = 0;
+          for (let y = -r; y <= r; y++) {
+            const yy = Math.min(rows - 1, Math.max(0, y));
+            sum += tmp[(yy * w + x) * 3 + k];
+            n++;
+          }
+          for (let y = 0; y < rows; y++) {
+            cur[(y * w + x) * 3 + k] = sum / n;
+            const add = Math.min(rows - 1, y + r + 1);
+            const sub = Math.max(0, y - r);
+            sum += tmp[(add * w + x) * 3 + k] - tmp[(sub * w + x) * 3 + k];
+          }
+        }
+      }
+    }
+    // Blend the blur back in, full strength across the band, feathering
+    // to nothing above and below, with the frost as a slight shift in tone.
+    const frostTo = opts.frost < 0 ? 0 : 255;
+    const frostAmt = Math.abs(opts.frost);
+    for (let y = bandTop; y < bandBot; y++) {
+      const dTop = y - band.y;
+      const dBot = band.y + band.h - y;
+      const edge = Math.min(dTop, dBot);
+      let m = edge >= 0 ? 1 : Math.max(0, 1 + edge / opts.feather);
+      // smoothstep for a softer roll-off
+      m = m * m * (3 - 2 * m);
+      if (m <= 0) continue;
+      for (let x = 0; x < w; x++) {
+        const o = (y * w + x) * 4;
+        const i = ((y - rowTop) * w + x) * 3;
+        for (let k = 0; k < 3; k++) {
+          const blurred = cur[i + k] + (frostTo - cur[i + k]) * frostAmt;
+          out[o + k] = out[o + k] + (blurred - out[o + k]) * m;
+        }
+      }
+    }
+    const jpg = encodeJpeg({ data: Buffer.from(out.buffer), width: w, height: h }, 88);
+    return `data:image/jpeg;base64,${jpg.data.toString("base64")}`;
+  };
+
+  return { dataUri, width: px.width, height: px.height, brightnessUnder, frosted };
 }

@@ -30,10 +30,14 @@ import { INTER, widthEm } from "@/lib/measure";
  *           whole https address of a JPEG or PNG. The poem is set straight
  *           on the picture, no shadow, no panel, in whichever ink reads
  *           against the part of it under the poem: near-white or near-black
- *           tinted toward the picture's own colour and a touch translucent,
- *           so it reads as glass over the scene. If the image cannot be
- *           read, plain paper is used and the X-Background header says why.
+ *           tinted toward the picture's own colour and a touch translucent.
+ *           The picture itself is gently blurred and frosted across the
+ *           band the poem sits in, feathered above and below so there is
+ *           no edge: glass over the scene. If the image cannot be read,
+ *           plain paper is used and the X-Background header says why.
  *   ink     light | dark, to choose the ink over a background yourself.
+ *   blur    0 to 2, how strong the blur and frost are. Default 1; 0 leaves
+ *           the picture sharp.
  *   veil    0 to 1, how much the picture is darkened. Default 0.35 at
  *           night, 0 by day.
  *
@@ -141,11 +145,11 @@ export async function GET(req: Request) {
   // The typesetter counted characters; Inter is proportional, so measure
   // what will actually be drawn and, if a line would cross the margin,
   // take the size down until it fits.
-  const emOf = (ls: string[], weight: 400 | 500 | 600) => Math.max(0, ...ls.map((l) => widthEm(l, weight)));
-  const colEm = layout.columns.map((col) => emOf(col, 500));
+  const emOf = (ls: string[], weight: 400 | 500 | 600 | 700) => Math.max(0, ...ls.map((l) => widthEm(l, weight)));
+  const colEm = layout.columns.map((col) => emOf(col, 600));
   const gutterEm = layout.gutter * CHAR_WIDTH;
   const bodyEm = colEm.reduce((acc, e, i) => acc + e + (i ? gutterEm : 0), 0);
-  const wantEm = Math.max(widthEm(layout.head[0] ?? "", 600), emOf(layout.head.slice(1), 400), emOf(layout.tail, 400), bodyEm);
+  const wantEm = Math.max(widthEm(layout.head[0] ?? "", 700), emOf(layout.head.slice(1), 500), emOf(layout.tail, 500), bodyEm);
   const avail = w - side * 2;
   const fontSize = wantEm * layout.fontSize > avail ? Math.floor(avail / wantEm) : layout.fontSize;
   const lh = fontSize * LINE_HEIGHT;
@@ -159,11 +163,27 @@ export async function GET(req: Request) {
 
   const veil = bg ? num(q.get("veil"), theme === "dark" ? 35 : 0, 0, 100) / 100 : 0;
   let inkChoice: "light" | "dark" = c === PALETTE.light ? "dark" : "light";
+  let bgSrc = bg?.dataUri ?? "";
+  const blur = bg ? num(q.get("blur"), 100, 0, 200) / 100 : 0;
   if (bg) {
     const under = bg.brightnessUnder({ w, h }, { x: blockX, y: blockY, w: blockW, h: blockH });
     const inkQ = q.get("ink");
     if (inkQ === "light" || inkQ === "dark") inkChoice = inkQ;
     else inkChoice = under.mean * (1 - veil) > 0.5 ? "dark" : "light";
+
+    // The glass: a gentle blur of the picture behind the poem, a faint
+    // frost in the ink's favour, feathered so it has no edge.
+    if (blur > 0) {
+      bgSrc = bg.frosted(
+        { w, h },
+        { y: blockY - lh * 0.5, h: blockH + lh },
+        {
+          radius: 14 * s * blur,
+          feather: Math.round(blockH * 0.35 + 120 * s),
+          frost: (inkChoice === "light" ? -0.14 : 0.16) * blur,
+        },
+      );
+    }
 
     // Ink tinted toward the picture, near-white cooled or warmed by the
     // scene's own colour or near-black with a hint of it, and a little
@@ -178,9 +198,9 @@ export async function GET(req: Request) {
         : { paper: PALETTE.light.paper, ink: tint([16, 16, 18], 0.28, 0.9), dim: tint([70, 70, 72], 0.35, 0.8) };
   }
 
-  // Title 600, poem 500, byline and date 400: the weights of a system
-  // lock screen, no bold slabs.
-  const line = (text: string, i: number, dim = false, weight: 400 | 500 | 600 = 500) => (
+  // Title 700, poem 600, byline and date 500: a weight up from a system
+  // lock screen, for reading over a picture at arm's length.
+  const line = (text: string, i: number, dim = false, weight: 400 | 500 | 600 | 700 = 600) => (
     <div
       key={i}
       style={{
@@ -189,7 +209,7 @@ export async function GET(req: Request) {
         whiteSpace: "pre",
         color: dim ? c.dim : c.ink,
         fontWeight: weight,
-        letterSpacing: weight === 400 ? 0 : -0.01 * fontSize,
+        letterSpacing: weight === 500 ? 0 : -0.012 * fontSize,
       }}
     >
       {text || " "}
@@ -218,7 +238,7 @@ export async function GET(req: Request) {
         {bg && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={bg.dataUri}
+            src={bgSrc}
             alt=""
             width={w}
             height={h}
@@ -229,7 +249,7 @@ export async function GET(req: Request) {
           <div style={{ position: "absolute", top: 0, left: 0, width: w, height: h, backgroundColor: `rgba(0,0,0,${veil})` }} />
         )}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
-          {layout.head.map((t, i) => line(t, i, i === 1, i === 0 ? 600 : 400))}
+          {layout.head.map((t, i) => line(t, i, i === 1, i === 0 ? 700 : 500))}
           <div style={{ display: "flex", flexDirection: "row" }}>
             {layout.columns.map((col, ci) => (
               <div
@@ -241,11 +261,11 @@ export async function GET(req: Request) {
                   marginLeft: ci ? gutterEm * fontSize : 0,
                 }}
               >
-                {col.map((t, i) => line(t, i, false, 500))}
+                {col.map((t, i) => line(t, i, false, 600))}
               </div>
             ))}
           </div>
-          {layout.tail.map((t, i) => line(t, i, i === layout.tail.length - 1, 400))}
+          {layout.tail.map((t, i) => line(t, i, i === layout.tail.length - 1, 500))}
         </div>
       </div>
     ),
@@ -256,10 +276,11 @@ export async function GET(req: Request) {
         { name: "Inter", data: INTER[400], style: "normal", weight: 400 },
         { name: "Inter", data: INTER[500], style: "normal", weight: 500 },
         { name: "Inter", data: INTER[600], style: "normal", weight: 600 },
+        { name: "Inter", data: INTER[700], style: "normal", weight: 700 },
       ],
       headers: {
         "Cache-Control": "no-store",
-        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | veil ${veil}` : bgNote) : "none",
+        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | blur ${blur} | veil ${veil}` : bgNote) : "none",
         "X-Poem": encodeURIComponent(
           `${poem.title} | ${theme} | ${layout.columns.length} col | ${fontSize}px${fontSize < layout.fontSize ? ` (from ${layout.fontSize})` : ""}${layout.cut ? " | cut" : ""}`
         ),
