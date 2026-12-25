@@ -9,7 +9,7 @@ import { poemLines } from "@/lib/typeset";
  *
  * Light by day and dark by night, on the reader's own clock: paper from
  * seven in the morning, ink from seven in the evening. The poem is set in a
- * monospace face with its own indentation kept, and a line too long for the
+ * clean face with its own indentation kept, and a line too long for the
  * screen turns with a hanging indent, so a turned line reads as a turn and
  * not as a new line.
  *

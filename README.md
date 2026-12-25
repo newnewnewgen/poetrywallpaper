@@ -1,7 +1,7 @@
 # Poetry wallpaper
 
 A poem a day on your phone's lock screen. One carpe diem poem for each day
-of the year, set in a clean monospace face. Light during the day, dark at night.
+of the year, set clean and plain. Light during the day, dark at night.
 
 Live at https://poetrywallpaper.vercel.app
 
@@ -128,8 +128,7 @@ Add these to the URL after `?tz=...` with `&`.
 | `side`   | pixels kept clear at each side                     | 12% of width  |
 | `bg` | a background of your own: a file name from `public/backgrounds` (`bg=mine` for `mine.jpg` or `mine.png`) or a whole `https://` address of a JPEG or PNG. If it cannot be read you get plain paper, and the `X-Background` response header says why | none |
 | `ink` | `light` or `dark`, the ink over a background | by the brightness of the picture under the poem |
-| `shadow` | how much the picture is softly dimmed where the poem sits, and how much glow the letters get, 0 to 2. 0 sets the words bare | 1, or 1.5 where the picture under the poem is part light and part dark |
-| `veil` | how much the picture is darkened, 0 to 1 | 0.5 at night, 0 by day |
+| `veil` | how much the picture is darkened, 0 to 1 | 0.35 at night, 0 by day |
 
 Examples:
 
@@ -155,7 +154,7 @@ The web page takes `?d=` and `?theme=` the same way.
    ```
 
    A picture already on the web works without step 1: `&bg=https://example.com/photo.jpg`.
-3. The poem is set straight on the picture. The ink is dark on a light picture and light on a dark one, judged from the part under the poem, and tinted a little toward the picture's own colour. The picture is softly dimmed across the band the poem sits in, feathered so there is no edge, and the letters get a wide soft glow rather than an outline. At night the whole picture is dimmed by half. Tune it with `ink`, `shadow` and `veil` from the table above, for example `&bg=mine&shadow=1.5` for a busier photo.
+3. The poem is set straight on the picture: no shadow, no panel. The ink is dark on a light picture and light on a dark one, judged from the part under the poem, tinted a little toward the picture's own colour and slightly translucent, like glass over the scene. At night the picture is dimmed about a third. Tune it with `ink` and `veil` from the table above, for example `&bg=mine&ink=light` to force pale text.
 
 ## Adding or changing poems
 
@@ -182,6 +181,6 @@ http://localhost:3000/wallpaper?theme=light for the image.
 
 ## Credits
 
-Font: Roboto Mono, SIL Open Font License, from the
-`@fontsource/roboto-mono` package. Poems: public domain, see the year on
+Font: Inter, SIL Open Font License, from the
+`@fontsource/inter` package. Poems: public domain, see the year on
 each entry.

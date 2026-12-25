@@ -1,10 +1,8 @@
-import type { CSSProperties } from "react";
 import { ImageResponse } from "next/og";
-import { readFileSync } from "fs";
-import { join } from "path";
 import { dayOfYear, poemFor } from "@/lib/poemOfTheDay";
 import { CHAR_WIDTH, fitPoem, LINE_HEIGHT } from "@/lib/typeset";
 import { loadBackground, type Background } from "@/lib/background";
+import { INTER, widthEm } from "@/lib/measure";
 
 /**
  * Today's poem as a lock-screen wallpaper, for a phone automation to fetch.
@@ -30,19 +28,14 @@ import { loadBackground, type Background } from "@/lib/background";
  *   bg      a background of your own: the name of a file in
  *           public/backgrounds (bg=mine for mine.jpg or mine.png), or a
  *           whole https address of a JPEG or PNG. The poem is set straight
- *           on the picture in whichever ink reads against the part of it
- *           under the poem, the ink tinted a little toward the picture's
- *           own colour. The picture is softly dimmed (or lightened, for
- *           dark ink) across the band the poem sits in, feathered so there
- *           is no edge, and each letter has a wide soft glow rather than an
- *           outline. If the image cannot be read, plain paper is used and
- *           the X-Background header says why.
+ *           on the picture, no shadow, no panel, in whichever ink reads
+ *           against the part of it under the poem: near-white or near-black
+ *           tinted toward the picture's own colour and a touch translucent,
+ *           so it reads as glass over the scene. If the image cannot be
+ *           read, plain paper is used and the X-Background header says why.
  *   ink     light | dark, to choose the ink over a background yourself.
- *   shadow  0 to 2, how strong that dimming and glow are. Default 1, or
- *           1.5 where the picture under the poem is part light and part
- *           dark. 0 sets the words bare on the picture.
- *   veil    0 to 1, how much the picture is darkened. Default 0.5 at night,
- *           0 by day.
+ *   veil    0 to 1, how much the picture is darkened. Default 0.35 at
+ *           night, 0 by day.
  *
  * The poem sits in the band between those margins, at the largest size at
  * which it fits whole in one column; a long poem goes into two or three
@@ -52,15 +45,6 @@ import { loadBackground, type Background } from "@/lib/background";
 
 export const dynamic = "force-dynamic";
 
-// The literal path is what lets the build trace the file into the function.
-const font = readFileSync(
-  join(process.cwd(), "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-400-normal.woff")
-);
-// The poem itself is set bold: thin strokes fade at the
-// sizes a long poem needs, and the lock screen is read at arm's length.
-const fontBold = readFileSync(
-  join(process.cwd(), "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-700-normal.woff")
-);
 
 type Parts = { year: number; month: number; day: number; hour: number };
 
@@ -154,79 +138,49 @@ export async function GET(req: Request) {
     colMin: Math.round(20 * s),
     extra: [dateLine],
   });
-  const lh = layout.fontSize * LINE_HEIGHT;
-  const ch = layout.fontSize * CHAR_WIDTH;
+  // The typesetter counted characters; Inter is proportional, so measure
+  // what will actually be drawn and, if a line would cross the margin,
+  // take the size down until it fits.
+  const emOf = (ls: string[], weight: 400 | 500 | 600) => Math.max(0, ...ls.map((l) => widthEm(l, weight)));
+  const colEm = layout.columns.map((col) => emOf(col, 500));
+  const gutterEm = layout.gutter * CHAR_WIDTH;
+  const bodyEm = colEm.reduce((acc, e, i) => acc + e + (i ? gutterEm : 0), 0);
+  const wantEm = Math.max(widthEm(layout.head[0] ?? "", 600), emOf(layout.head.slice(1), 400), emOf(layout.tail, 400), bodyEm);
+  const avail = w - side * 2;
+  const fontSize = wantEm * layout.fontSize > avail ? Math.floor(avail / wantEm) : layout.fontSize;
+  const lh = fontSize * LINE_HEIGHT;
 
   // Where the block of text will sit, so the ink can be chosen against the
   // picture under it rather than the picture as a whole.
-  const longest = (ls: string[]) => Math.max(0, ...ls.map((l) => l.length));
-  const colsW = layout.columns.reduce((acc, col, i) => acc + longest(col) * ch + (i ? layout.gutter * ch : 0), 0);
-  const blockW = Math.max(longest(layout.head) * ch, longest(layout.tail) * ch, colsW);
+  const blockW = wantEm * fontSize;
   const blockH = (layout.head.length + layout.rows + layout.tail.length) * lh;
   const blockX = side;
   const blockY = top + (h - top - bottom - blockH) / 2;
 
-  const veil = bg ? num(q.get("veil"), theme === "dark" ? 50 : 0, 0, 100) / 100 : 0;
-  let shadow = 0;
+  const veil = bg ? num(q.get("veil"), theme === "dark" ? 35 : 0, 0, 100) / 100 : 0;
   let inkChoice: "light" | "dark" = c === PALETTE.light ? "dark" : "light";
-  let bandStyle: CSSProperties | null = null;
   if (bg) {
     const under = bg.brightnessUnder({ w, h }, { x: blockX, y: blockY, w: blockW, h: blockH });
     const inkQ = q.get("ink");
     if (inkQ === "light" || inkQ === "dark") inkChoice = inkQ;
     else inkChoice = under.mean * (1 - veil) > 0.5 ? "dark" : "light";
-    // Over a patchy picture (sky and hill, say) the treatment is stronger,
-    // so the letters hold on both parts.
-    shadow = num(q.get("shadow"), under.spread > 0.35 ? 150 : 100, 0, 200) / 100;
 
-    // Ink tinted toward the picture: near-white warmed or cooled by the
-    // scene's own colour, or near-black with a hint of it, and a touch
-    // translucent, so the words look lit by the picture rather than pasted
-    // on.
+    // Ink tinted toward the picture, near-white cooled or warmed by the
+    // scene's own colour or near-black with a hint of it, and a little
+    // translucent: glass over the scene, not paint on it.
     const [r, g, b] = under.rgb;
     const mix = (a: number, bb: number, t: number) => Math.round(a + (bb - a) * t);
     const tint = (base: [number, number, number], t: number, alpha: number) =>
       `rgba(${mix(base[0], r, t)},${mix(base[1], g, t)},${mix(base[2], b, t)},${alpha})`;
     c =
       inkChoice === "light"
-        ? { paper: PALETTE.dark.paper, ink: tint([250, 248, 242], 0.3, 0.92), dim: tint([200, 197, 190], 0.45, 0.85) }
-        : { paper: PALETTE.light.paper, ink: tint([18, 17, 16], 0.35, 0.92), dim: tint([74, 72, 69], 0.45, 0.85) };
-
-    // A feathered band across the picture where the poem sits: darker for
-    // light ink, lighter for dark ink, fading to nothing well above and
-    // below so there is no edge to see.
-    if (shadow > 0) {
-      const tone = inkChoice === "light" ? "0,0,0" : "255,255,255";
-      const a = Math.min(0.75, 0.42 * shadow);
-      const feather = Math.round(blockH * 0.45 + 140 * s);
-      bandStyle = {
-        position: "absolute",
-        left: 0,
-        width: w,
-        top: Math.round(blockY - feather),
-        height: Math.round(blockH + feather * 2),
-        backgroundImage: `linear-gradient(to bottom, rgba(${tone},0) 0%, rgba(${tone},${a}) 32%, rgba(${tone},${a}) 68%, rgba(${tone},0) 100%)`,
-      };
-    }
+        ? { paper: PALETTE.dark.paper, ink: tint([252, 251, 248], 0.22, 0.9), dim: tint([215, 213, 208], 0.35, 0.8) }
+        : { paper: PALETTE.light.paper, ink: tint([16, 16, 18], 0.28, 0.9), dim: tint([70, 70, 72], 0.35, 0.8) };
   }
-  // A hair of bevel (a light edge above, a dark edge below, one pixel
-  // each) gives the letters a little relief, and a wide soft glow in the
-  // opposite tone adds separation where a bright or dark patch of the
-  // picture meets a letter. No outline.
-  const glow = inkChoice === "dark" ? "255,255,255" : "0,0,0";
-  const px1 = Math.max(1, Math.round(s));
-  const bevel =
-    inkChoice === "light"
-      ? `0 -${px1}px 0 rgba(255,255,255,0.22), 0 ${px1}px ${px1}px rgba(0,0,0,0.55)`
-      : `0 ${px1}px 0 rgba(255,255,255,0.45), 0 -${px1}px ${px1}px rgba(0,0,0,0.22)`;
-  const textShadow =
-    bg && shadow > 0
-      ? `${bevel}, 0 0 ${Math.round(14 * s * shadow)}px rgba(${glow},${Math.min(0.9, 0.45 * shadow)}), 0 ${Math.round(2 * s)}px ${Math.round(28 * s * shadow)}px rgba(${glow},${Math.min(0.8, 0.35 * shadow)})`
-      : bg
-        ? bevel
-        : undefined;
 
-  const line = (text: string, i: number, dim = false, bold = false) => (
+  // Title 600, poem 500, byline and date 400: the weights of a system
+  // lock screen, no bold slabs.
+  const line = (text: string, i: number, dim = false, weight: 400 | 500 | 600 = 500) => (
     <div
       key={i}
       style={{
@@ -234,10 +188,8 @@ export async function GET(req: Request) {
         height: lh,
         whiteSpace: "pre",
         color: dim ? c.dim : c.ink,
-        fontWeight: bold ? 700 : 400,
-        // Satori trips on a style key set to undefined, so only add it
-        // when there is a shadow.
-        ...(textShadow ? { textShadow } : {}),
+        fontWeight: weight,
+        letterSpacing: weight === 400 ? 0 : -0.01 * fontSize,
       }}
     >
       {text || " "}
@@ -255,8 +207,8 @@ export async function GET(req: Request) {
           position: "relative",
           backgroundColor: c.paper,
           color: c.ink,
-          fontFamily: "Roboto Mono",
-          fontSize: layout.fontSize,
+          fontFamily: "Inter",
+          fontSize,
           paddingTop: top,
           paddingBottom: bottom,
           paddingLeft: side,
@@ -276,9 +228,8 @@ export async function GET(req: Request) {
         {bg && veil > 0 && (
           <div style={{ position: "absolute", top: 0, left: 0, width: w, height: h, backgroundColor: `rgba(0,0,0,${veil})` }} />
         )}
-        {bandStyle && <div style={bandStyle} />}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
-          {layout.head.map((t, i) => line(t, i, i === 1, i === 0))}
+          {layout.head.map((t, i) => line(t, i, i === 1, i === 0 ? 600 : 400))}
           <div style={{ display: "flex", flexDirection: "row" }}>
             {layout.columns.map((col, ci) => (
               <div
@@ -286,15 +237,15 @@ export async function GET(req: Request) {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  width: layout.colChars * ch,
-                  marginLeft: ci ? layout.gutter * ch : 0,
+                  width: Math.ceil(colEm[ci] * fontSize),
+                  marginLeft: ci ? gutterEm * fontSize : 0,
                 }}
               >
-                {col.map((t, i) => line(t, i, false, true))}
+                {col.map((t, i) => line(t, i, false, 500))}
               </div>
             ))}
           </div>
-          {layout.tail.map((t, i) => line(t, i, i === layout.tail.length - 1))}
+          {layout.tail.map((t, i) => line(t, i, i === layout.tail.length - 1, 400))}
         </div>
       </div>
     ),
@@ -302,14 +253,15 @@ export async function GET(req: Request) {
       width: w,
       height: h,
       fonts: [
-        { name: "Roboto Mono", data: font, style: "normal", weight: 400 },
-        { name: "Roboto Mono", data: fontBold, style: "normal", weight: 700 },
+        { name: "Inter", data: INTER[400], style: "normal", weight: 400 },
+        { name: "Inter", data: INTER[500], style: "normal", weight: 500 },
+        { name: "Inter", data: INTER[600], style: "normal", weight: 600 },
       ],
       headers: {
         "Cache-Control": "no-store",
-        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | shadow ${shadow} | veil ${veil}` : bgNote) : "none",
+        "X-Background": bgName ? encodeURIComponent(bg ? `${bgName} | ink ${inkChoice} | veil ${veil}` : bgNote) : "none",
         "X-Poem": encodeURIComponent(
-          `${poem.title} | ${theme} | ${layout.columns.length} col | ${layout.fontSize}px${layout.cut ? " | cut" : ""}`
+          `${poem.title} | ${theme} | ${layout.columns.length} col | ${fontSize}px${fontSize < layout.fontSize ? ` (from ${layout.fontSize})` : ""}${layout.cut ? " | cut" : ""}`
         ),
       },
     }

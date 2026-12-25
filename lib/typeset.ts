@@ -1,7 +1,8 @@
 import type { Poem } from "@/data/poems";
 
 /**
- * Typesetting for a monospace face, where one character is one column.
+ * Typesetting in character columns. Exact for a monospace face; for Inter
+ * it is an estimate the wallpaper checks against real glyph widths.
  *
  * A poem's shape is part of the poem: the indented alternate lines of a
  * ballad stanza, the stepped short lines of Herrick, the centred "Answer."
@@ -60,8 +61,8 @@ export function headingLines(poem: Poem): string[] {
   return [poem.title, `${poem.author}, ${poem.year}`, ""];
 }
 
-/** Advance width of Roboto Mono as a fraction of the font size. */
-export const CHAR_WIDTH = 0.6;
+/** Average advance of Inter in running text, as a fraction of the font size. */
+export const CHAR_WIDTH = 0.54;
 /** Line height as a multiple of the font size. */
 export const LINE_HEIGHT = 1.45;
 
