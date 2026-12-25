@@ -155,6 +155,8 @@ The web page takes `?d=` and `?theme=` the same way.
    ```
 
    A picture already on the web works without step 1: `&bg=https://example.com/photo.jpg`.
+
+   The web page takes the same setting, so `https://poetrywallpaper.vercel.app/?bg=dusk` shows today's poem over the picture in the browser.
 3. The poem is set straight on the picture: no shadow, no panel. The ink is dark on a light picture and light on a dark one, judged from the part under the poem, tinted a little toward the picture's own colour and slightly translucent. The picture is gently blurred and frosted behind the poem, feathered above and below so there is no edge, like glass over the scene. At night the picture is dimmed about a third. Tune it with `ink`, `blur` and `veil` from the table above, for example `&bg=mine&blur=1.5` for a busier photo.
 
 ## Adding or changing poems

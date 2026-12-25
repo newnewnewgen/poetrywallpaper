@@ -28,6 +28,44 @@ body { -webkit-font-smoothing: antialiased; }
   color-scheme: dark;
 }
 
+/* A picture of the reader's own behind the poem (?bg=...), as on the
+   wallpaper: the picture covers the page and stays put as it scrolls, a
+   veil dims it at night, and the sheet is a pane of glass over it, the
+   browser's own blur feathered out above and below with a mask so there
+   is no edge. Ink and dim ink come tinted from the script. */
+.poem-page[data-ink] {
+  background-color: #000;
+  background-image: var(--veil-layer, none), var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transition: none;
+}
+.poem-page[data-ink]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--veil);
+  pointer-events: none;
+  z-index: 0;
+}
+.poem-page[data-ink] .poem-sheet {
+  position: relative;
+  z-index: 1;
+  background: var(--frost);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+}
+.poem-page[data-ink] .poem-footer {
+  position: relative;
+  z-index: 1;
+  border-top-color: transparent;
+}
+.poem-page[data-ink] .poem-footer,
+.poem-page[data-ink] .poem-footer a { color: var(--ink-dim); }
+
 /* The sheet: one measure, left-aligned, centred on the page. The measure is
    set in ch so it is the the same width at every size. */
 .poem-sheet {

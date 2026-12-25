@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { dayOfYear, poemFor } from "@/lib/poemOfTheDay";
 import { poemLines } from "@/lib/typeset";
 
@@ -19,9 +19,102 @@ import { poemLines } from "@/lib/typeset";
  * for a frame.
  */
 
-/** `?d=YYYY-MM-DD` shows that day's poem. `?theme=light|dark` pins the theme. */
+/**
+ * `?d=YYYY-MM-DD` shows that day's poem. `?theme=light|dark` pins the theme.
+ * `?bg=<name|https://...>` puts a picture behind it, as the wallpaper does,
+ * with `ink`, `blur` and `veil` to tune it the same way.
+ */
 function params() {
   return new URLSearchParams(window.location.search);
+}
+
+type Glass = {
+  url: string;
+  ink: "light" | "dark";
+  /** Ink and dim ink, tinted toward the picture. */
+  color: string;
+  dim: string;
+  blur: number;
+  veil: number;
+};
+
+const NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+
+/** Load the picture, read its colour under the poem, and choose the ink. */
+function useGlass(theme: string | undefined): Glass | null {
+  const [glass, setGlass] = useState<Glass | null>(null);
+  useEffect(() => {
+    const q = params();
+    const bg = q.get("bg");
+    if (!bg || !theme) return;
+    let cancelled = false;
+    const candidates = /^https:\/\//i.test(bg)
+      ? [bg]
+      : NAME.test(bg)
+        ? [`/backgrounds/${bg}.jpg`, `/backgrounds/${bg}.jpeg`, `/backgrounds/${bg}.png`]
+        : [];
+    const num = (v: string | null, d: number, lo: number, hi: number) => {
+      const n = v ? Number(v) : NaN;
+      return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+    };
+    const veil = num(q.get("veil"), theme === "dark" ? 0.35 : 0, 0, 1);
+    const blur = num(q.get("blur"), 1, 0, 2);
+
+    const tryNext = (i: number) => {
+      if (cancelled || i >= candidates.length) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (cancelled) return;
+        // Mean colour of the middle of the picture, where the poem sits.
+        let rgb: [number, number, number] = [128, 128, 128];
+        let mean = 0.5;
+        try {
+          const c = document.createElement("canvas");
+          c.width = 16;
+          c.height = 32;
+          const ctx = c.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, 16, 32);
+            const d = ctx.getImageData(0, 8, 16, 16).data;
+            let r = 0, g = 0, b = 0, l = 0, n = 0;
+            for (let k = 0; k < d.length; k += 4) {
+              r += d[k]; g += d[k + 1]; b += d[k + 2];
+              l += (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255;
+              n++;
+            }
+            rgb = [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+            mean = l / n;
+          }
+        } catch {
+          // A picture from another site may refuse to be read; fall back to
+          // the theme's ink.
+          mean = theme === "dark" ? 0.2 : 0.8;
+        }
+        const inkQ = q.get("ink");
+        const ink: "light" | "dark" =
+          inkQ === "light" || inkQ === "dark" ? inkQ : mean * (1 - veil) > 0.5 ? "dark" : "light";
+        const mix = (a: number, bb: number, t: number) => Math.round(a + (bb - a) * t);
+        const tint = (base: [number, number, number], t: number, alpha: number) =>
+          `rgba(${mix(base[0], rgb[0], t)},${mix(base[1], rgb[1], t)},${mix(base[2], rgb[2], t)},${alpha})`;
+        setGlass({
+          url: img.src,
+          ink,
+          color: ink === "light" ? tint([252, 251, 248], 0.22, 0.9) : tint([16, 16, 18], 0.28, 0.9),
+          dim: ink === "light" ? tint([215, 213, 208], 0.35, 0.8) : tint([70, 70, 72], 0.35, 0.8),
+          blur,
+          veil,
+        });
+      };
+      img.onerror = () => tryNext(i + 1);
+      img.src = candidates[i];
+    };
+    tryNext(0);
+    return () => {
+      cancelled = true;
+    };
+  }, [theme]);
+  return glass;
 }
 
 function previewDate(): Date | null {
@@ -64,12 +157,26 @@ export default function PoemOfTheDay() {
   const n = nS ? +nS : null;
   const poem = year && n ? poemFor(year, n) : null;
   const date = year && n ? new Date(year, 0, n) : null;
+  const glass = useGlass(theme);
 
   return (
     <div
       id="poem-page"
       className="poem-page"
       data-theme={theme || undefined}
+      data-ink={glass?.ink}
+      style={
+        glass
+          ? ({
+              "--bg-image": `url("${glass.url}")`,
+              "--ink": glass.color,
+              "--ink-dim": glass.dim,
+              "--blur": `${(6 * glass.blur).toFixed(1)}px`,
+              "--frost": glass.ink === "light" ? `rgba(0,0,0,${0.1 * glass.blur})` : `rgba(255,255,255,${0.12 * glass.blur})`,
+              "--veil": `rgba(0,0,0,${glass.veil})`,
+            } as React.CSSProperties)
+          : undefined
+      }
       // The early script sets data-theme before React hydrates. The
       // suppression covers only that attribute on this element.
       suppressHydrationWarning
